@@ -231,4 +231,204 @@
     background: var(--primary);
     opacity: 0.25;
   }
+
+    /* 玻璃卡片 - 更透明、更圆润 */
+  .break-card {
+    background: oklch(1 0 0 / 0.12);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid oklch(1 0 0 / 0.18);
+    border-radius: 3rem;
+    padding: 2rem;
+    box-shadow: 
+      0 8px 32px oklch(0 0 0 / 0.08),
+      0 0 0 1px oklch(1 0 0 / 0.05) inset,
+      0 1px 0 0 oklch(1 0 0 / 0.4) inset;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* 玻璃高光效果 */
+  .break-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 50%;
+    background: linear-gradient(
+      to bottom,
+      oklch(1 0 0 / 0.12),
+      oklch(1 0 0 / 0.04)
+    );
+    border-radius: 3rem 3rem 0 0;
+    pointer-events: none;
+  }
+
+  /* 玻璃边缘光效 */
+  .break-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 3rem;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      oklch(1 0 0 / 0.25),
+      oklch(1 0 0 / 0.05) 50%,
+      oklch(1 0 0 / 0.08)
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
+/* ============================
+   液态玻璃全局样式
+   ============================ */
+
+/* 基础液态玻璃包装器 */
+.liquid-glass-wrapper {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-radius: 2rem;
+}
+
+/* 液态玻璃强度变体 */
+.liquid-glass-subtle {
+  background: oklch(1 0 0 / 0.08);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+}
+
+.liquid-glass-medium {
+  background: oklch(1 0 0 / 0.12);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+.liquid-glass-strong {
+  background: oklch(1 0 0 / 0.18);
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+}
+
+/* 边框光效 */
+.liquid-glass-bordered {
+  border: 1px solid oklch(1 0 0 / 0.15);
+}
+
+/* 外层模糊层 */
+.liquid-glass-outer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  backdrop-filter: blur(2px) saturate(100%);
+  -webkit-backdrop-filter: blur(2px) saturate(100%);
+}
+
+/* 覆盖层 - 添加暗色遮罩 */
+.liquid-glass-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background: oklch(0 0 0 / 0.08);
+  pointer-events: none;
+}
+
+/* 顶部高光 */
+.liquid-glass-highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  z-index: 3;
+  background: linear-gradient(
+    to bottom,
+    oklch(1 0 0 / 0.18),
+    oklch(1 0 0 / 0.06) 60%,
+    transparent
+  );
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* 内阴影 */
+.liquid-glass-inner-shadow {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  box-shadow: inset 0 -2px 6px oklch(0 0 0 / 0.05);
+  pointer-events: none;
+}
+
+/* 边缘光效 - 使用伪元素实现边框光泽 */
+.liquid-glass-sharp {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  box-shadow: 
+    inset 1px 1px 0px 0px oklch(1 0 0 / 0.5),
+    inset -1px -1px 0px 0px oklch(1 0 0 / 0.6);
+  pointer-events: none;
+}
+
+/* 内部反光 */
+.liquid-glass-reflect {
+  position: absolute;
+  inset: 1px;
+  z-index: 4;
+  border-radius: inherit;
+  box-shadow: 
+    inset 2px 2px 6px 2px oklch(1 0 0 / 0.15),
+    inset -2px -2px 4px -1px oklch(1 0 0 / 0.15);
+  pointer-events: none;
+}
+
+/* 紧凑版液态玻璃 - 用于小元素 */
+.liquid-glass-compact {
+  background: oklch(1 0 0 / 0.1);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid oklch(1 0 0 / 0.12);
+  border-radius: 1.25rem;
+  box-shadow: 
+    inset 0 1px 0 0 oklch(1 0 0 / 0.4),
+    inset 0 -1px 0 0 oklch(0 0 0 / 0.05);
+}
+
+/* 按钮液态玻璃 */
+.liquid-glass-button {
+  background: oklch(1 0 0 / 0.12);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid oklch(1 0 0 / 0.15);
+  border-radius: 1.25rem;
+  box-shadow: 
+    0 2px 8px oklch(0 0 0 / 0.06),
+    inset 0 1px 0 0 oklch(1 0 0 / 0.35);
+  transition: all 0.2s ease;
+}
+
+.liquid-glass-button:hover {
+  background: oklch(1 0 0 / 0.18);
+  box-shadow: 
+    0 4px 16px oklch(0 0 0 / 0.08),
+    inset 0 1px 0 0 oklch(1 0 0 / 0.45);
+}
+
+.liquid-glass-button:active {
+  background: oklch(1 0 0 / 0.08);
+  transform: scale(0.98);
 }

@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -9,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Timer, TimerStatus } from "@/components/Timer";
+import { Timer, TimerStatus, ITimerRef } from "@/components/Timer";
 import {
   FocusTimeA,
   BreakTimeA,
@@ -58,7 +57,7 @@ const Pomodoro = () => {
   const setLoopTimes = useSetAtom(LoopTimesA);
 
   // 计时器引用
-  const timerRef = useRef<{ setTimeLeft: (time: number) => void } | null>(null);
+  const timerRef = useRef<ITimerRef | null>(null);
   const preStateRef = useRef(pomodoroStatus);
 
   // 加载显示器列表
@@ -255,52 +254,52 @@ const Pomodoro = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted/20">
-      <div className="max-w-5xl mx-auto p-6 space-y-6">
-        {/* 顶部：统计数据 */}
-        <Card className="bg-card/50 backdrop-blur">
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-6">
-                <div className="flex items-center gap-2">
-                  <BarChart3 className="w-5 h-5 text-muted-foreground" />
-                  <span className="text-sm text-muted-foreground">今日完成</span>
+    <div className="min-h-screen bg-gradient-to-br from-background via-muted/30 to-background p-6">
+      <div className="max-w-5xl mx-auto space-y-6">
+        {/* 顶部：统计数据 - 液态玻璃卡片 */}
+        <div className="liquid-glass-wrapper liquid-glass-medium rounded-[2.5rem] p-6">
+          <div className="liquid-glass-outer" />
+          <div className="liquid-glass-highlight" />
+          <div className="liquid-glass-sharp" />
+          <div className="liquid-glass-reflect" />
+          <div className="relative z-[5] flex items-center justify-between">
+            <div className="flex items-center gap-6">
+              <div className="flex items-center gap-2">
+                <BarChart3 className="w-5 h-5 text-foreground/70" />
+                <span className="text-sm text-foreground/70">今日完成</span>
+              </div>
+              <div className="flex gap-4">
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-red-500">
+                    {todayStats.completedPomodoros}
+                  </div>
+                  <div className="text-xs text-foreground/50">番茄钟</div>
                 </div>
-                <div className="flex gap-4">
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-red-500">
-                      {todayStats.completedPomodoros}
-                    </div>
-                    <div className="text-xs text-muted-foreground">番茄钟</div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-green-500">
+                    {todayStats.totalFocusMinutes}
                   </div>
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-green-500">
-                      {todayStats.totalFocusMinutes}
-                    </div>
-                    <div className="text-xs text-muted-foreground">专注分钟</div>
-                  </div>
+                  <div className="text-xs text-foreground/50">专注分钟</div>
                 </div>
               </div>
-              <Button variant="ghost" size="sm" asChild>
-                <Link to="/settings">
-                  <Settings className="w-4 h-4 mr-1" />
-                  设置
-                </Link>
-              </Button>
             </div>
-          </CardContent>
-        </Card>
+            <Button variant="ghost" size="sm" asChild className="liquid-glass-button">
+              <Link to="/settings">
+                <Settings className="w-4 h-4 mr-1" />
+                设置
+              </Link>
+            </Button>
+          </div>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* 左侧：配置 */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <span className="text-2xl">*</span>
-                设置
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6">
+          {/* 左侧：配置 - 液态玻璃卡片 */}
+          <div className="liquid-glass-wrapper liquid-glass-medium rounded-[2.5rem] p-6">
+            <div className="liquid-glass-outer" />
+            <div className="liquid-glass-highlight" />
+            <div className="liquid-glass-sharp" />
+            <div className="liquid-glass-reflect" />
+            <div className="relative z-[5] space-y-6">
               {/* 专注时间 */}
               <div className="space-y-2">
                 <Label className="flex items-center justify-between">
@@ -482,15 +481,20 @@ const Pomodoro = () => {
                 variant="outline"
                 size="sm"
                 onClick={loadMonitors}
-                className="w-full"
+                className="w-full liquid-glass-button"
               >
                 刷新显示器列表
               </Button>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
-          {/* 右侧：计时器 */}
-          <Card className="flex flex-col items-center justify-center py-12">
+          {/* 右侧：计时器 - 液态玻璃卡片 */}
+          <div className="liquid-glass-wrapper liquid-glass-medium rounded-[2.5rem] p-6 flex flex-col items-center justify-center min-h-[320px] lg:min-h-0">
+            <div className="liquid-glass-outer" />
+            <div className="liquid-glass-highlight" />
+            <div className="liquid-glass-sharp" />
+            <div className="liquid-glass-reflect" />
+            <div className="relative z-[5] w-full flex flex-col items-center">
             <Timer
               status={mapPomodoroStatusToTimerStatus(pomodoroStatus)}
               initialTime={getCurrentPhaseTime()}
@@ -526,12 +530,17 @@ const Pomodoro = () => {
                 </p>
               )}
             </div>
-          </Card>
+          </div>
+        </div>
         </div>
 
         {/* 底部提示 */}
-        <div className="text-center text-sm text-muted-foreground">
-          <p>* 提示：休息时会自动置顶显示</p>
+        <div className="liquid-glass-wrapper liquid-glass-subtle rounded-2xl p-4 text-center">
+          <div className="liquid-glass-outer" />
+          <div className="liquid-glass-highlight" />
+          <div className="relative z-[5] text-sm text-foreground/60">
+            <p>* 提示：休息时会自动置顶显示</p>
+          </div>
         </div>
       </div>
     </div>

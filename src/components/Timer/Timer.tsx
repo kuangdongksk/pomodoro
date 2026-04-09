@@ -76,7 +76,7 @@ const Timer = ({
     <Card
       className={`h-full flex flex-col items-center justify-center ${className}`}
     >
-      <CardContent>
+      <CardContent className="flex flex-col items-center">
         <div className="relative w-72 h-72 mb-8">
           {/* 背景圆环 */}
           <svg className="w-full h-full" viewBox="0 0 100 100">
@@ -121,7 +121,7 @@ const Timer = ({
 
       {/* 控制按钮 */}
       {showControls && (
-        <CardFooter>
+        <CardFooter className="flex justify-center">
           {status === "ready" || status === "paused" ? (
             <Button
               onClick={() => onStatusChange?.("running")}
