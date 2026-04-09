@@ -15,7 +15,6 @@ import duration from "dayjs/plugin/duration";
 import { useAtom, useSetAtom } from "jotai";
 import { useEffect, useState, useCallback } from "react";
 import { Coffee, Play, SkipForward, Minus, Plus } from "lucide-react";
-import videoSrc from "/assets/videos/forest-stream.mp4";
 
 dayjs.extend(duration);
 
@@ -32,8 +31,6 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
   const setPomodoroStatus = useSetAtom(PomodoroStatusA);
 
   const [remainingTime, setRemainingTime] = useState(breakTime * 60);
-  const [isVideoLoaded, setIsVideoLoaded] = useState(false);
-  const [videoError, setVideoError] = useState(false);
 
   // 确保窗口置顶
   useEffect(() => {
@@ -122,61 +119,39 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
     return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
   };
 
-  // 处理视频加载错误
-  const handleVideoError = () => {
-    console.warn("视频加载失败，使用动画背景");
-    setVideoError(true);
-  };
-
   return (
     <div className="relative w-full h-screen overflow-hidden">
-      {/* 视频背景或动画背景 */}
+      {/* 动画背景 - 森林溪流主题 */}
       <div className="absolute inset-0 z-0">
-        {videoError ? (
-          /* 动画背景 - 森林溪流主题 */
-          <div className="w-full h-full relative overflow-hidden">
-            {/* 多层渐变叠加 */}
-            <div className="absolute inset-0 bg-gradient-to-b from-emerald-900/90 via-teal-800/80 to-cyan-900/90" />
-            
-            {/* 动态光斑效果 */}
-            <div className="absolute inset-0">
-              <div className="absolute w-96 h-96 rounded-full bg-emerald-400/20 blur-3xl animate-float-slow top-10 left-20" />
-              <div className="absolute w-80 h-80 rounded-full bg-teal-300/15 blur-3xl animate-float-slower bottom-20 right-10" />
-              <div className="absolute w-64 h-64 rounded-full bg-cyan-300/10 blur-3xl animate-float-medium top-1/2 left-1/2 -translate-x-1/2" />
-            </div>
-            
-            {/* 水波纹效果 */}
-            <div className="absolute bottom-0 left-0 right-0 h-32">
-              <div className="absolute bottom-0 w-full h-16 bg-gradient-to-t from-emerald-900/60 to-transparent" />
-              <div className="absolute bottom-0 w-full h-8 bg-gradient-to-t from-teal-800/40 to-transparent animate-wave" />
-            </div>
-            
-            {/* 树叶飘落效果 */}
-            <div className="absolute inset-0 overflow-hidden pointer-events-none">
-              <div className="absolute w-4 h-4 rounded-full bg-emerald-200/30 animate-fall-1" style={{ left: '10%', animationDelay: '0s' }} />
-              <div className="absolute w-3 h-3 rounded-full bg-teal-200/20 animate-fall-2" style={{ left: '25%', animationDelay: '2s' }} />
-              <div className="absolute w-5 h-5 rounded-full bg-green-200/25 animate-fall-3" style={{ left: '45%', animationDelay: '1s' }} />
-              <div className="absolute w-3 h-3 rounded-full bg-lime-200/20 animate-fall-1" style={{ left: '65%', animationDelay: '3s' }} />
-              <div className="absolute w-4 h-4 rounded-full bg-emerald-200/30 animate-fall-2" style={{ left: '80%', animationDelay: '0.5s' }} />
-              <div className="absolute w-3 h-3 rounded-full bg-cyan-200/25 animate-fall-3" style={{ left: '90%', animationDelay: '2.5s' }} />
-            </div>
+        <div className="w-full h-full relative overflow-hidden">
+          {/* 多层渐变叠加 */}
+          <div className="absolute inset-0 bg-gradient-to-b from-emerald-900/90 via-teal-800/80 to-cyan-900/90" />
+          
+          {/* 动态光斑效果 */}
+          <div className="absolute inset-0">
+            <div className="absolute w-96 h-96 rounded-full bg-emerald-400/20 blur-3xl animate-float-slow top-10 left-20" />
+            <div className="absolute w-80 h-80 rounded-full bg-teal-300/15 blur-3xl animate-float-slower bottom-20 right-10" />
+            <div className="absolute w-64 h-64 rounded-full bg-cyan-300/10 blur-3xl animate-float-medium top-1/2 left-1/2 -translate-x-1/2" />
           </div>
-        ) : (
-          <video
-            src={videoSrc}
-            autoPlay
-            loop
-            muted
-            playsInline
-            onLoadedData={() => setIsVideoLoaded(true)}
-            onError={handleVideoError}
-            className={`w-full h-full object-cover transition-opacity duration-1000 ${
-              isVideoLoaded ? "opacity-100" : "opacity-0"
-            }`}
-          />
-        )}
+          
+          {/* 水波纹效果 */}
+          <div className="absolute bottom-0 left-0 right-0 h-32">
+            <div className="absolute bottom-0 w-full h-16 bg-gradient-to-t from-emerald-900/60 to-transparent" />
+            <div className="absolute bottom-0 w-full h-8 bg-gradient-to-t from-teal-800/40 to-transparent animate-wave" />
+          </div>
+          
+          {/* 树叶飘落效果 */}
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            <div className="absolute w-4 h-4 rounded-full bg-emerald-200/30 animate-fall-1" style={{ left: '10%', animationDelay: '0s' }} />
+            <div className="absolute w-3 h-3 rounded-full bg-teal-200/20 animate-fall-2" style={{ left: '25%', animationDelay: '2s' }} />
+            <div className="absolute w-5 h-5 rounded-full bg-green-200/25 animate-fall-3" style={{ left: '45%', animationDelay: '1s' }} />
+            <div className="absolute w-3 h-3 rounded-full bg-lime-200/20 animate-fall-1" style={{ left: '65%', animationDelay: '3s' }} />
+            <div className="absolute w-4 h-4 rounded-full bg-emerald-200/30 animate-fall-2" style={{ left: '80%', animationDelay: '0.5s' }} />
+            <div className="absolute w-3 h-3 rounded-full bg-cyan-200/25 animate-fall-3" style={{ left: '90%', animationDelay: '2.5s' }} />
+          </div>
+        </div>
         
-        {/* 视频遮罩 - 增加暗度以突出前景内容 */}
+        {/* 遮罩 - 增加暗度以突出前景内容 */}
         <div className="absolute inset-0 bg-black/30" />
       </div>
 
