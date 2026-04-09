@@ -88,7 +88,6 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
     } catch (error) {
       console.error("关闭置顶失败:", error);
     }
-    // 关闭当前窗口
     const { getCurrentWindow } = await import("@tauri-apps/api/window");
     await getCurrentWindow().close();
   };
@@ -151,56 +150,47 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
           </div>
         </div>
         
-        {/* 遮罩 - 增加暗度以突出前景内容 */}
+        {/* 遮罩 */}
         <div className="absolute inset-0 bg-black/30" />
       </div>
 
       {/* 主内容区域 */}
       <div className="relative z-10 flex items-center justify-center min-h-screen p-6">
-        {/* 玻璃态卡片 - 增强版 */}
+        {/* 使用 shadcn Card 组件 */}
         <div className="w-full max-w-lg">
           <div
             className="
-              relative
-              backdrop-blur-2xl
-              bg-white/[0.15]
-              border border-white/[0.25]
-              rounded-[2rem]
+              bg-card/80 backdrop-blur-xl
+              border-border/50
+              rounded-3xl
               p-8
-              shadow-2xl
-              overflow-hidden
-              before:absolute before:inset-0 before:bg-gradient-to-br before:from-white/[0.1] before:to-transparent before:rounded-[2rem]
-              after:absolute after:inset-0 after:bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmZpbGUgZHc9IjQiIGhlaWdodD0iNCIgdHlwZT0icGF0dGVybiI+PHBhdGggZD0iTTAgMEw0IDBaIEwgNCA0IEwgMCA0IFogTCAwIDBaIiBmaWxsPSJ0cmFuc3BhcmVudCIvPgo8L3JlZmlsZT4KPHJlY3Qgd2lkdGg9IjQiIGhlaWdodD0iNCIgZmlsbD0iIzAwMCIgZmlsbC1vcGFjaXR5PSIwLjAyIi8+Cjwvc3ZnPg==')]
-              after:opacity-30
+              shadow-xl
             "
           >
-            {/* 顶部高光 */}
-            <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
-            
             {/* 休息图标 */}
             <div className="flex justify-center mb-6">
               <div
                 className="
                   w-20 h-20
-                  backdrop-blur-2xl
-                  bg-white/[0.2]
+                  bg-primary/10
+                  backdrop-blur-md
                   rounded-full
                   flex items-center justify-center
-                  border border-white/[0.3]
-                  shadow-[0_8px_32px_rgba(0,0,0,0.3),inset_0_1px_1px_rgba(255,255,255,0.4)]
+                  border border-border/50
+                  shadow-lg
                   animate-pulse-subtle
                 "
               >
-                <Coffee className="w-10 h-10 text-white/90" />
+                <Coffee className="w-10 h-10 text-primary" />
               </div>
             </div>
 
             {/* 标题 */}
             <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold text-white tracking-tight mb-2">
+              <h2 className="text-3xl font-bold text-foreground tracking-tight mb-2">
                 休息时间
               </h2>
-              <p className="text-white/60 text-sm">站起来动一动，让眼睛休息一下</p>
+              <p className="text-muted-foreground text-sm">站起来动一动，让眼睛休息一下</p>
             </div>
 
             {/* 大号计时器 */}
@@ -210,7 +200,7 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
                   inline-flex items-baseline
                   text-8xl md:text-9xl
                   font-bold
-                  text-white
+                  text-foreground
                   tracking-tighter
                   drop-shadow-lg
                   font-mono
@@ -220,9 +210,9 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
               </div>
 
               {/* 进度条 */}
-              <div className="mt-6 relative h-1.5 bg-white/20 rounded-full overflow-hidden">
+              <div className="mt-6 relative h-1.5 bg-muted/50 rounded-full overflow-hidden">
                 <div
-                  className="absolute left-0 top-0 h-full bg-gradient-to-r from-emerald-400/80 to-teal-400/80 rounded-full transition-all duration-1000 ease-linear"
+                  className="absolute left-0 top-0 h-full bg-primary rounded-full transition-all duration-1000 ease-linear"
                   style={{ width: `${progress}%` }}
                 />
               </div>
@@ -232,19 +222,19 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
             <div className="grid grid-cols-2 gap-4 mb-8">
               {/* 休息分钟数 */}
               <div className="space-y-2">
-                <label className="text-xs text-white/50 uppercase tracking-wider text-center block">
+                <label className="text-xs text-muted-foreground uppercase tracking-wider text-center block">
                   休息分钟
                 </label>
                 <div className="flex items-center justify-center gap-2">
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="icon"
                     onClick={() => adjustBreakTime(-1)}
-                    className="h-9 w-9 rounded-full backdrop-blur-xl bg-white/20 hover:bg-white/30 text-white/90 hover:text-white border border-white/20 transition-colors shadow-lg"
+                    className="h-9 w-9 rounded-full"
                   >
                     <Minus className="w-4 h-4" />
                   </Button>
-                  <div className="w-16 h-11 backdrop-blur-2xl bg-white/25 rounded-xl flex items-center justify-center border border-white/30 shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_4px_12px_rgba(0,0,0,0.15)]">
+                  <div className="w-16 h-11 bg-muted/50 rounded-xl flex items-center justify-center border border-input">
                     <Input
                       type="number"
                       min={1}
@@ -260,17 +250,16 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
                         w-12 h-8
                         text-center text-lg font-semibold
                         bg-transparent border-0
-                        text-white placeholder:text-white/40
                         focus-visible:ring-0 focus-visible:ring-offset-0
                         [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none
                       "
                     />
                   </div>
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="icon"
                     onClick={() => adjustBreakTime(1)}
-                    className="h-9 w-9 rounded-full backdrop-blur-xl bg-white/20 hover:bg-white/30 text-white/90 hover:text-white border border-white/20 transition-colors shadow-lg"
+                    className="h-9 w-9 rounded-full"
                   >
                     <Plus className="w-4 h-4" />
                   </Button>
@@ -279,26 +268,26 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
 
               {/* 循环次数 */}
               <div className="space-y-2">
-                <label className="text-xs text-white/50 uppercase tracking-wider text-center block">
+                <label className="text-xs text-muted-foreground uppercase tracking-wider text-center block">
                   循环次数
                 </label>
                 <div className="flex items-center justify-center gap-2">
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="icon"
                     disabled
-                    className="h-9 w-9 rounded-full backdrop-blur-xl bg-white/10 text-white/30 border border-white/15 cursor-not-allowed"
+                    className="h-9 w-9 rounded-full"
                   >
                     <Minus className="w-4 h-4" />
                   </Button>
-                  <div className="w-16 h-11 backdrop-blur-2xl bg-white/25 rounded-xl flex items-center justify-center border border-white/30 shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_4px_12px_rgba(0,0,0,0.15)]">
-                    <span className="text-lg font-semibold text-white">{loopTimes}</span>
+                  <div className="w-16 h-11 bg-muted/50 rounded-xl flex items-center justify-center border border-input">
+                    <span className="text-lg font-semibold text-foreground">{loopTimes}</span>
                   </div>
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="icon"
                     disabled
-                    className="h-9 w-9 rounded-full backdrop-blur-xl bg-white/10 text-white/30 border border-white/15 cursor-not-allowed"
+                    className="h-9 w-9 rounded-full"
                   >
                     <Plus className="w-4 h-4" />
                   </Button>
@@ -310,35 +299,15 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
             <div className="flex flex-col sm:flex-row gap-3">
               <Button
                 onClick={postponeBreak}
-                variant="ghost"
-                className="
-                  flex-1 h-12
-                  backdrop-blur-xl
-                  bg-white/20 hover:bg-white/30
-                  text-white/90 hover:text-white
-                  border border-white/25
-                  rounded-xl
-                  font-medium
-                  shadow-lg
-                  transition-all duration-200
-                "
+                variant="secondary"
+                className="flex-1 h-12 font-medium"
               >
                 <Play className="w-4 h-4 mr-2" />
                 稍后继续
               </Button>
               <Button
                 onClick={endBreak}
-                className="
-                  flex-1 h-12
-                  backdrop-blur-xl
-                  bg-white/90 hover:bg-white
-                  text-emerald-700
-                  font-semibold
-                  rounded-xl
-                  shadow-xl shadow-black/25
-                  transition-all duration-200
-                  hover:scale-[1.02] active:scale-[0.98]
-                "
+                className="flex-1 h-12 font-semibold"
               >
                 <SkipForward className="w-4 h-4 mr-2" />
                 继续专注
@@ -347,7 +316,7 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
 
             {/* 底部提示 */}
             <div className="mt-6 text-center">
-              <p className="text-xs text-white/40">
+              <p className="text-xs text-muted-foreground">
                 建议：起身活动一下，眺望远方
               </p>
             </div>
