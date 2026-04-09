@@ -50,13 +50,13 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
   // 获取当前应该播放的视频
   const getCurrentVideo = useCallback(() => {
     if (videoList.length === 0) return null;
-    
+
     switch (videoPlayMode) {
-      case 'random':
+      case "random":
         return videoList[Math.floor(Math.random() * videoList.length)];
-      case 'sequential':
+      case "sequential":
         return videoList[currentVideoIndex % videoList.length];
-      case 'loop':
+      case "loop":
       default:
         return videoList[0];
     }
@@ -64,7 +64,7 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
 
   // 更新视频索引（顺序播放时）
   useEffect(() => {
-    if (videoPlayMode === 'sequential' && videoList.length > 0) {
+    if (videoPlayMode === "sequential" && videoList.length > 0) {
       setCurrentVideoIndex((prev) => (prev + 1) % videoList.length);
     }
   }, [videoPlayMode, videoList.length, setCurrentVideoIndex]);
@@ -85,11 +85,14 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
 
   // 监听番茄钟页面发送的事件
   useEffect(() => {
-    const unlisten = listen<{ breakTime: number }>("showBreakOverlay", (event) => {
-      console.log("休息时间设置:", event.payload.breakTime);
-      setBreakTime(event.payload.breakTime);
-      setRemainingTime(event.payload.breakTime * 60);
-    });
+    const unlisten = listen<{ breakTime: number }>(
+      "showBreakOverlay",
+      (event) => {
+        console.log("休息时间设置:", event.payload.breakTime);
+        setBreakTime(event.payload.breakTime);
+        setRemainingTime(event.payload.breakTime * 60);
+      },
+    );
 
     return () => {
       unlisten.then((fn) => fn());
@@ -115,7 +118,7 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
       setBreakTime(newTime);
       setRemainingTime(newTime * 60);
     },
-    [breakTime, setBreakTime]
+    [breakTime, setBreakTime],
   );
 
   // 结束休息
@@ -147,7 +150,13 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
   // 计算进度
   const progress =
     breakTime > 0
-      ? Math.max(0, Math.min(100, ((breakTime * 60 - remainingTime) / (breakTime * 60)) * 100))
+      ? Math.max(
+          0,
+          Math.min(
+            100,
+            ((breakTime * 60 - remainingTime) / (breakTime * 60)) * 100,
+          ),
+        )
       : 0;
 
   // 格式化时间
@@ -158,7 +167,10 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
   };
 
   return (
-    <div ref={containerRef} className="relative w-full h-screen overflow-hidden bg-black">
+    <div
+      ref={containerRef}
+      className="relative w-full h-screen overflow-hidden bg-black"
+    >
       {/* 背景 - 视频或森林视频 */}
       <div className="absolute inset-0 z-0">
         <video
@@ -204,7 +216,9 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
               <h2 className="text-3xl font-bold text-white tracking-tight mb-2 drop-shadow-lg">
                 {breakMessage.title}
               </h2>
-              <p className="text-white/80 text-sm drop-shadow-md">{breakMessage.subtitle}</p>
+              <p className="text-white/80 text-sm drop-shadow-md">
+                {breakMessage.subtitle}
+              </p>
             </div>
 
             {/* 大号计时器 */}
@@ -286,7 +300,9 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
                     <Minus className="w-4 h-4 text-white/50" />
                   </Button>
                   <div className="w-16 h-11 bg-white/15 backdrop-blur-sm rounded-2xl flex items-center justify-center border border-white/20">
-                    <span className="text-lg font-semibold text-white">{loopTimes}</span>
+                    <span className="text-lg font-semibold text-white">
+                      {loopTimes}
+                    </span>
                   </div>
                   <Button
                     variant="ghost"

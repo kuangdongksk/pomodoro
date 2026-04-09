@@ -27,6 +27,7 @@
 - [x] 修复计时器不对齐问题（Pomodoro.tsx 添加 min-h，BreakOverlay.tsx 使用 absolute 定位）
 
 ## 最近的提交
+- 51125bb: fix: 修复计时器居中问题并优化布局
 - 212c5fa: feat: 添加设置页面，支持视频导入和休息文案自定义
 - 0866611: feat: 添加CSS动画背景作为视频备选方案
 - 2560934: feat: 重构休息界面UI和计时器配置
