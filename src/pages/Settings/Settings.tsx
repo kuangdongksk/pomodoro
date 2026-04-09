@@ -56,24 +56,21 @@ const Settings = () => {
   }, [videoList, setVideoList, setCurrentVideoIndex]);
 
   // 播放模式选项
-  const playModeOptions: { value: VideoPlayMode; label: string; description: string; icon: React.ReactNode }[] = [
+  const playModeOptions: { value: VideoPlayMode; label: string; description: string }[] = [
     {
       value: 'loop',
       label: '循环播放',
       description: '当前视频循环播放',
-      icon: <Repeat className="w-4 h-4" />,
     },
     {
       value: 'sequential',
       label: '顺序播放',
       description: '每次休息播放下一个视频',
-      icon: <ListOrdered className="w-4 h-4" />,
     },
     {
       value: 'random',
       label: '随机播放',
       description: '每次随机选择一个视频',
-      icon: <Shuffle className="w-4 h-4" />,
     },
   ];
 
@@ -154,7 +151,7 @@ const Settings = () => {
                   {videoList.map((_video, index) => (
                     <div
                       key={index}
-                      className="flex items-center justify-between p-3 bg-muted/50 rounded-lg"
+                      className="flex items-center justify-between p-3 bg-muted rounded-lg"
                     >
                       <div className="flex items-center gap-3 overflow-hidden">
                         <Video className="w-4 h-4 text-muted-foreground shrink-0" />
@@ -166,7 +163,7 @@ const Settings = () => {
                         variant="ghost"
                         size="icon"
                         onClick={() => handleDeleteVideo(index)}
-                        className="h-8 w-8 text-destructive hover:text-destructive"
+                        className="text-destructive"
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
@@ -177,7 +174,7 @@ const Settings = () => {
             )}
 
             {videoList.length === 0 && useVideoBackground && (
-              <p className="text-sm text-muted-foreground bg-muted/50 p-4 rounded-lg text-center">
+              <p className="text-sm text-muted-foreground bg-muted p-4 rounded-lg text-center">
                 请先导入至少一个视频文件
               </p>
             )}
@@ -195,13 +192,15 @@ const Settings = () => {
                 {playModeOptions.map((option) => (
                   <div
                     key={option.value}
-                    className="flex items-center space-x-3 p-3 bg-muted/50 rounded-lg cursor-pointer hover:bg-muted transition-colors"
+                    className="flex items-center space-x-3 p-3 bg-muted rounded-lg cursor-pointer hover:bg-accent transition-colors"
                     onClick={() => setVideoPlayMode(option.value)}
                   >
                     <RadioGroupItem value={option.value} id={option.value} />
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
-                        {option.icon}
+                        {option.value === 'loop' && <Repeat className="w-4 h-4" />}
+                        {option.value === 'sequential' && <ListOrdered className="w-4 h-4" />}
+                        {option.value === 'random' && <Shuffle className="w-4 h-4" />}
                         <Label htmlFor={option.value} className="cursor-pointer font-medium">
                           {option.label}
                         </Label>

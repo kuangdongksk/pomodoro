@@ -48,6 +48,15 @@
   --shadow-xl: 3px 3px 0px 0px hsl(325.78 58.18% 56.86% / 1),
     3px 8px 10px -1px hsl(325.78 58.18% 56.86% / 1);
   --shadow-2xl: 3px 3px 0px 0px hsl(325.78 58.18% 56.86% / 2.5);
+  
+  /* 休息页面背景渐变变量 */
+  --break-gradient-start: oklch(0.35 0.12 165);
+  --break-gradient-mid: oklch(0.40 0.10 180);
+  --break-gradient-end: oklch(0.45 0.08 195);
+  --break-glow-1: oklch(0.70 0.15 160 / 0.2);
+  --break-glow-2: oklch(0.65 0.12 175 / 0.15);
+  --break-glow-3: oklch(0.60 0.10 190 / 0.1);
+  --break-overlay: oklch(0 0 0 / 0.3);
 }
 
 .dark {
@@ -155,6 +164,15 @@
   --shadow-lg: var(--shadow-lg);
   --shadow-xl: var(--shadow-xl);
   --shadow-2xl: var(--shadow-2xl);
+
+  /* 休息页面背景变量 */
+  --color-break-gradient-start: var(--break-gradient-start);
+  --color-break-gradient-mid: var(--break-gradient-mid);
+  --color-break-gradient-end: var(--break-gradient-end);
+  --color-break-glow-1: var(--break-glow-1);
+  --color-break-glow-2: var(--break-glow-2);
+  --color-break-glow-3: var(--break-glow-3);
+  --color-break-overlay: var(--break-overlay);
 }
 @layer base {
   * {
@@ -162,5 +180,55 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/* 休息页面背景样式 */
+@layer components {
+  .break-overlay {
+    background: linear-gradient(to bottom, var(--break-gradient-start), var(--break-gradient-mid), var(--break-gradient-end));
+  }
+  
+  .break-gradient {
+    background: linear-gradient(to bottom, var(--break-gradient-start), var(--break-gradient-mid), var(--break-gradient-end));
+  }
+  
+  .break-gradient-overlay {
+    background: linear-gradient(to bottom, var(--break-gradient-start), var(--break-gradient-mid), var(--break-gradient-end));
+  }
+  
+  .break-glow-1 {
+    background: var(--break-glow-1);
+  }
+  
+  .break-glow-2 {
+    background: var(--break-glow-2);
+  }
+  
+  .break-glow-3 {
+    background: var(--break-glow-3);
+  }
+  
+  .break-overlay-mask {
+    background: var(--break-overlay);
+  }
+  
+  .break-wave-gradient {
+    background: linear-gradient(to top, var(--break-gradient-start), transparent);
+  }
+  
+  .break-wave {
+    background: var(--break-gradient-mid);
+    opacity: 0.4;
+  }
+  
+  .break-leaf-1,
+  .break-leaf-2,
+  .break-leaf-3,
+  .break-leaf-4,
+  .break-leaf-5,
+  .break-leaf-6 {
+    background: var(--primary);
+    opacity: 0.25;
   }
 }

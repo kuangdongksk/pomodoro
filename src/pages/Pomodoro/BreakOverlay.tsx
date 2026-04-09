@@ -158,7 +158,7 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
   };
 
   return (
-    <div className="relative w-full h-screen overflow-hidden">
+    <div className="relative w-full h-screen overflow-hidden break-overlay">
       {/* 背景 - 视频或动画 */}
       <div className="absolute inset-0 z-0">
         {/* 视频背景 */}
@@ -173,38 +173,38 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
             className="w-full h-full object-cover"
           />
         ) : (
-          /* 动画背景 - 森林溪流主题 */
-          <div className="w-full h-full relative overflow-hidden">
+          /* 动画背景 - 使用 CSS 变量 */
+          <div className="w-full h-full relative overflow-hidden break-gradient">
             {/* 多层渐变叠加 */}
-            <div className="absolute inset-0 bg-gradient-to-b from-emerald-900/90 via-teal-800/80 to-cyan-900/90" />
+            <div className="absolute inset-0 break-gradient-overlay" />
             
             {/* 动态光斑效果 */}
             <div className="absolute inset-0">
-              <div className="absolute w-96 h-96 rounded-full bg-emerald-400/20 blur-3xl animate-float-slow top-10 left-20" />
-              <div className="absolute w-80 h-80 rounded-full bg-teal-300/15 blur-3xl animate-float-slower bottom-20 right-10" />
-              <div className="absolute w-64 h-64 rounded-full bg-cyan-300/10 blur-3xl animate-float-medium top-1/2 left-1/2 -translate-x-1/2" />
+              <div className="absolute w-96 h-96 rounded-full break-glow-1 blur-3xl animate-float-slow top-10 left-20" />
+              <div className="absolute w-80 h-80 rounded-full break-glow-2 blur-3xl animate-float-slower bottom-20 right-10" />
+              <div className="absolute w-64 h-64 rounded-full break-glow-3 blur-3xl animate-float-medium top-1/2 left-1/2 -translate-x-1/2" />
             </div>
             
             {/* 水波纹效果 */}
             <div className="absolute bottom-0 left-0 right-0 h-32">
-              <div className="absolute bottom-0 w-full h-16 bg-gradient-to-t from-emerald-900/60 to-transparent" />
-              <div className="absolute bottom-0 w-full h-8 bg-gradient-to-t from-teal-800/40 to-transparent animate-wave" />
+              <div className="absolute bottom-0 w-full h-16 break-wave-gradient" />
+              <div className="absolute bottom-0 w-full h-8 break-wave animate-wave" />
             </div>
             
             {/* 树叶飘落效果 */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none">
-              <div className="absolute w-4 h-4 rounded-full bg-emerald-200/30 animate-fall-1" style={{ left: '10%', animationDelay: '0s' }} />
-              <div className="absolute w-3 h-3 rounded-full bg-teal-200/20 animate-fall-2" style={{ left: '25%', animationDelay: '2s' }} />
-              <div className="absolute w-5 h-5 rounded-full bg-green-200/25 animate-fall-3" style={{ left: '45%', animationDelay: '1s' }} />
-              <div className="absolute w-3 h-3 rounded-full bg-lime-200/20 animate-fall-1" style={{ left: '65%', animationDelay: '3s' }} />
-              <div className="absolute w-4 h-4 rounded-full bg-emerald-200/30 animate-fall-2" style={{ left: '80%', animationDelay: '0.5s' }} />
-              <div className="absolute w-3 h-3 rounded-full bg-cyan-200/25 animate-fall-3" style={{ left: '90%', animationDelay: '2.5s' }} />
+              <div className="absolute w-4 h-4 rounded-full break-leaf-1 animate-fall-1" style={{ left: '10%', animationDelay: '0s' }} />
+              <div className="absolute w-3 h-3 rounded-full break-leaf-2 animate-fall-2" style={{ left: '25%', animationDelay: '2s' }} />
+              <div className="absolute w-5 h-5 rounded-full break-leaf-3 animate-fall-3" style={{ left: '45%', animationDelay: '1s' }} />
+              <div className="absolute w-3 h-3 rounded-full break-leaf-4 animate-fall-1" style={{ left: '65%', animationDelay: '3s' }} />
+              <div className="absolute w-4 h-4 rounded-full break-leaf-5 animate-fall-2" style={{ left: '80%', animationDelay: '0.5s' }} />
+              <div className="absolute w-3 h-3 rounded-full break-leaf-6 animate-fall-3" style={{ left: '90%', animationDelay: '2.5s' }} />
             </div>
           </div>
         )}
         
         {/* 遮罩 */}
-        <div className="absolute inset-0 bg-black/30" />
+        <div className="absolute inset-0 break-overlay-mask" />
       </div>
 
       {/* 主内容区域 */}
