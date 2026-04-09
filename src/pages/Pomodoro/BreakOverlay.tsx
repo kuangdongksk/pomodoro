@@ -33,6 +33,7 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
 
   const [remainingTime, setRemainingTime] = useState(breakTime * 60);
   const [isVideoLoaded, setIsVideoLoaded] = useState(false);
+  const [videoError, setVideoError] = useState(false);
 
   // 确保窗口置顶
   useEffect(() => {
@@ -121,23 +122,62 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
     return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
   };
 
+  // 处理视频加载错误
+  const handleVideoError = () => {
+    console.warn("视频加载失败，使用动画背景");
+    setVideoError(true);
+  };
+
   return (
     <div className="relative w-full h-screen overflow-hidden">
-      {/* 视频背景 */}
+      {/* 视频背景或动画背景 */}
       <div className="absolute inset-0 z-0">
-        <video
-          src={videoSrc}
-          autoPlay
-          loop
-          muted
-          playsInline
-          onLoadedData={() => setIsVideoLoaded(true)}
-          className={`w-full h-full object-cover transition-opacity duration-1000 ${
-            isVideoLoaded ? "opacity-100" : "opacity-0"
-          }`}
-        />
+        {videoError ? (
+          /* 动画背景 - 森林溪流主题 */
+          <div className="w-full h-full relative overflow-hidden">
+            {/* 多层渐变叠加 */}
+            <div className="absolute inset-0 bg-gradient-to-b from-emerald-900/90 via-teal-800/80 to-cyan-900/90" />
+            
+            {/* 动态光斑效果 */}
+            <div className="absolute inset-0">
+              <div className="absolute w-96 h-96 rounded-full bg-emerald-400/20 blur-3xl animate-float-slow top-10 left-20" />
+              <div className="absolute w-80 h-80 rounded-full bg-teal-300/15 blur-3xl animate-float-slower bottom-20 right-10" />
+              <div className="absolute w-64 h-64 rounded-full bg-cyan-300/10 blur-3xl animate-float-medium top-1/2 left-1/2 -translate-x-1/2" />
+            </div>
+            
+            {/* 水波纹效果 */}
+            <div className="absolute bottom-0 left-0 right-0 h-32">
+              <div className="absolute bottom-0 w-full h-16 bg-gradient-to-t from-emerald-900/60 to-transparent" />
+              <div className="absolute bottom-0 w-full h-8 bg-gradient-to-t from-teal-800/40 to-transparent animate-wave" />
+            </div>
+            
+            {/* 树叶飘落效果 */}
+            <div className="absolute inset-0 overflow-hidden pointer-events-none">
+              <div className="absolute w-4 h-4 rounded-full bg-emerald-200/30 animate-fall-1" style={{ left: '10%', animationDelay: '0s' }} />
+              <div className="absolute w-3 h-3 rounded-full bg-teal-200/20 animate-fall-2" style={{ left: '25%', animationDelay: '2s' }} />
+              <div className="absolute w-5 h-5 rounded-full bg-green-200/25 animate-fall-3" style={{ left: '45%', animationDelay: '1s' }} />
+              <div className="absolute w-3 h-3 rounded-full bg-lime-200/20 animate-fall-1" style={{ left: '65%', animationDelay: '3s' }} />
+              <div className="absolute w-4 h-4 rounded-full bg-emerald-200/30 animate-fall-2" style={{ left: '80%', animationDelay: '0.5s' }} />
+              <div className="absolute w-3 h-3 rounded-full bg-cyan-200/25 animate-fall-3" style={{ left: '90%', animationDelay: '2.5s' }} />
+            </div>
+          </div>
+        ) : (
+          <video
+            src={videoSrc}
+            autoPlay
+            loop
+            muted
+            playsInline
+            onLoadedData={() => setIsVideoLoaded(true)}
+            onError={handleVideoError}
+            className={`w-full h-full object-cover transition-opacity duration-1000 ${
+              isVideoLoaded ? "opacity-100" : "opacity-0"
+            }`}
+          />
+        )}
+        
         {/* 视频遮罩 - 增加暗度以突出前景内容 */}
-        <div className="absolute inset-0 bg-black/40" />
+        <div className="absolute inset-0 bg-black/30" />
       </div>
 
       {/* 主内容区域 */}
@@ -165,6 +205,7 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
                   flex items-center justify-center
                   border border-white/[0.1]
                   shadow-lg
+                  animate-pulse-subtle
                 "
               >
                 <Coffee className="w-10 h-10 text-white/90" />
@@ -189,6 +230,7 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
                   text-white
                   tracking-tighter
                   drop-shadow-lg
+                  font-mono
                 "
               >
                 {formatTime(remainingTime)}
@@ -215,7 +257,7 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
                     variant="ghost"
                     size="icon"
                     onClick={() => adjustBreakTime(-1)}
-                    className="h-9 w-9 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white border-0"
+                    className="h-9 w-9 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white border-0 transition-colors"
                   >
                     <Minus className="w-4 h-4" />
                   </Button>
@@ -245,7 +287,7 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
                     variant="ghost"
                     size="icon"
                     onClick={() => adjustBreakTime(1)}
-                    className="h-9 w-9 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white border-0"
+                    className="h-9 w-9 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white border-0 transition-colors"
                   >
                     <Plus className="w-4 h-4" />
                   </Button>
@@ -327,6 +369,56 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
           </div>
         </div>
       </div>
+
+      {/* CSS 动画样式 */}
+      <style>{`
+        @keyframes float-slow {
+          0%, 100% { transform: translateY(0) scale(1); }
+          50% { transform: translateY(-20px) scale(1.05); }
+        }
+        @keyframes float-slower {
+          0%, 100% { transform: translateY(0) scale(1); }
+          50% { transform: translateY(-15px) scale(1.03); }
+        }
+        @keyframes float-medium {
+          0%, 100% { transform: translate(-50%, -50%) scale(1); }
+          50% { transform: translate(-50%, -55%) scale(1.02); }
+        }
+        @keyframes wave {
+          0%, 100% { transform: translateX(0); }
+          50% { transform: translateX(10px); }
+        }
+        @keyframes fall-1 {
+          0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+          10% { opacity: 1; }
+          90% { opacity: 1; }
+          100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+        @keyframes fall-2 {
+          0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+          10% { opacity: 1; }
+          90% { opacity: 1; }
+          100% { transform: translateY(110vh) rotate(-360deg); opacity: 0; }
+        }
+        @keyframes fall-3 {
+          0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+          10% { opacity: 1; }
+          90% { opacity: 1; }
+          100% { transform: translateY(110vh) rotate(180deg); opacity: 0; }
+        }
+        @keyframes pulse-subtle {
+          0%, 100% { transform: scale(1); }
+          50% { transform: scale(1.02); }
+        }
+        .animate-float-slow { animation: float-slow 8s ease-in-out infinite; }
+        .animate-float-slower { animation: float-slower 10s ease-in-out infinite; }
+        .animate-float-medium { animation: float-medium 6s ease-in-out infinite; }
+        .animate-wave { animation: wave 3s ease-in-out infinite; }
+        .animate-fall-1 { animation: fall-1 12s linear infinite; }
+        .animate-fall-2 { animation: fall-2 15s linear infinite; }
+        .animate-fall-3 { animation: fall-3 18s linear infinite; }
+        .animate-pulse-subtle { animation: pulse-subtle 3s ease-in-out infinite; }
+      `}</style>
     </div>
   );
 };
