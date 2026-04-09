@@ -157,29 +157,37 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
 
       {/* 主内容区域 */}
       <div className="relative z-10 flex items-center justify-center min-h-screen p-6">
-        {/* 玻璃态卡片 */}
+        {/* 玻璃态卡片 - 增强版 */}
         <div className="w-full max-w-lg">
           <div
             className="
-              backdrop-blur-xl
-              bg-white/[0.08]
-              border border-white/[0.15]
+              relative
+              backdrop-blur-2xl
+              bg-white/[0.15]
+              border border-white/[0.25]
               rounded-[2rem]
               p-8
-              shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]
+              shadow-2xl
+              overflow-hidden
+              before:absolute before:inset-0 before:bg-gradient-to-br before:from-white/[0.1] before:to-transparent before:rounded-[2rem]
+              after:absolute after:inset-0 after:bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmZpbGUgZHc9IjQiIGhlaWdodD0iNCIgdHlwZT0icGF0dGVybiI+PHBhdGggZD0iTTAgMEw0IDBaIEwgNCA0IEwgMCA0IFogTCAwIDBaIiBmaWxsPSJ0cmFuc3BhcmVudCIvPgo8L3JlZmlsZT4KPHJlY3Qgd2lkdGg9IjQiIGhlaWdodD0iNCIgZmlsbD0iIzAwMCIgZmlsbC1vcGFjaXR5PSIwLjAyIi8+Cjwvc3ZnPg==')]
+              after:opacity-30
             "
           >
+            {/* 顶部高光 */}
+            <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
+            
             {/* 休息图标 */}
             <div className="flex justify-center mb-6">
               <div
                 className="
                   w-20 h-20
-                  bg-white/[0.12]
-                  backdrop-blur-md
+                  backdrop-blur-2xl
+                  bg-white/[0.2]
                   rounded-full
                   flex items-center justify-center
-                  border border-white/[0.1]
-                  shadow-lg
+                  border border-white/[0.3]
+                  shadow-[0_8px_32px_rgba(0,0,0,0.3),inset_0_1px_1px_rgba(255,255,255,0.4)]
                   animate-pulse-subtle
                 "
               >
@@ -232,11 +240,11 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
                     variant="ghost"
                     size="icon"
                     onClick={() => adjustBreakTime(-1)}
-                    className="h-9 w-9 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white border-0 transition-colors"
+                    className="h-9 w-9 rounded-full backdrop-blur-xl bg-white/20 hover:bg-white/30 text-white/90 hover:text-white border border-white/20 transition-colors shadow-lg"
                   >
                     <Minus className="w-4 h-4" />
                   </Button>
-                  <div className="w-16 h-11 bg-white/[0.1] backdrop-blur-sm rounded-xl flex items-center justify-center border border-white/[0.1]">
+                  <div className="w-16 h-11 backdrop-blur-2xl bg-white/25 rounded-xl flex items-center justify-center border border-white/30 shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_4px_12px_rgba(0,0,0,0.15)]">
                     <Input
                       type="number"
                       min={1}
@@ -262,7 +270,7 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
                     variant="ghost"
                     size="icon"
                     onClick={() => adjustBreakTime(1)}
-                    className="h-9 w-9 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white border-0 transition-colors"
+                    className="h-9 w-9 rounded-full backdrop-blur-xl bg-white/20 hover:bg-white/30 text-white/90 hover:text-white border border-white/20 transition-colors shadow-lg"
                   >
                     <Plus className="w-4 h-4" />
                   </Button>
@@ -279,18 +287,18 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
                     variant="ghost"
                     size="icon"
                     disabled
-                    className="h-9 w-9 rounded-full bg-white/5 text-white/30 border-0 cursor-not-allowed"
+                    className="h-9 w-9 rounded-full backdrop-blur-xl bg-white/10 text-white/30 border border-white/15 cursor-not-allowed"
                   >
                     <Minus className="w-4 h-4" />
                   </Button>
-                  <div className="w-16 h-11 bg-white/[0.1] backdrop-blur-sm rounded-xl flex items-center justify-center border border-white/[0.1]">
+                  <div className="w-16 h-11 backdrop-blur-2xl bg-white/25 rounded-xl flex items-center justify-center border border-white/30 shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_4px_12px_rgba(0,0,0,0.15)]">
                     <span className="text-lg font-semibold text-white">{loopTimes}</span>
                   </div>
                   <Button
                     variant="ghost"
                     size="icon"
                     disabled
-                    className="h-9 w-9 rounded-full bg-white/5 text-white/30 border-0 cursor-not-allowed"
+                    className="h-9 w-9 rounded-full backdrop-blur-xl bg-white/10 text-white/30 border border-white/15 cursor-not-allowed"
                   >
                     <Plus className="w-4 h-4" />
                   </Button>
@@ -305,12 +313,13 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
                 variant="ghost"
                 className="
                   flex-1 h-12
-                  bg-white/[0.08] hover:bg-white/[0.15]
+                  backdrop-blur-xl
+                  bg-white/20 hover:bg-white/30
                   text-white/90 hover:text-white
-                  border border-white/[0.1]
-                  backdrop-blur-md
+                  border border-white/25
                   rounded-xl
                   font-medium
+                  shadow-lg
                   transition-all duration-200
                 "
               >
@@ -321,11 +330,12 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
                 onClick={endBreak}
                 className="
                   flex-1 h-12
-                  bg-white/95 hover:bg-white
+                  backdrop-blur-xl
+                  bg-white/90 hover:bg-white
                   text-emerald-700
                   font-semibold
                   rounded-xl
-                  shadow-lg shadow-black/20
+                  shadow-xl shadow-black/25
                   transition-all duration-200
                   hover:scale-[1.02] active:scale-[0.98]
                 "
