@@ -1,55 +1,145 @@
-import { ITimerRef, Timer, TimerStatus } from "@/components/Timer";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Timer, TimerStatus } from "@/components/Timer";
+import {
+  FocusTimeA,
   BreakTimeA,
+  LoopTimesA,
   CurrentLoopA,
   CurrentTimeLeftA,
-  FocusTimeA,
-  LoopTimesA,
   PomodoroStatusA,
-} from "@/store/breakStore";
+  AlwaysOnTopA,
+  SelectedMonitorA,
+  MonitorsA,
+  todayStatsAtom,
+  StatsA,
+  MonitorListResult,
+} from "@/store/pomodoroStore";
 import { invoke } from "@tauri-apps/api/core";
 import { emit } from "@tauri-apps/api/event";
-import { useAtom, useAtomValue } from "jotai";
-import { useEffect, useRef, useState } from "react";
-import ConfigForm from "./components/ConfigForm";
-import { EPomodoroCommands } from "./constant/enum";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
+import { useEffect, useRef, useCallback } from "react";
+import { toast } from "sonner";
+import {
+  Monitor,
+  Eye,
+  EyeOff,
+  BarChart3,
+  RotateCcw,
+  Volume2,
+} from "lucide-react";
 
 export type TPomodoroStatus = "准备就绪" | "专注中" | "暂停中" | "休息中";
 
 const Pomodoro = () => {
+  // 状态
   const focusTime = useAtomValue(FocusTimeA);
   const breakTime = useAtomValue(BreakTimeA);
   const loopTimes = useAtomValue(LoopTimesA);
   const [currentTimeLeft, setCurrentTimeLeft] = useAtom(CurrentTimeLeftA);
   const [currentLoop, setCurrentLoop] = useAtom(CurrentLoopA);
-  const [pomodoroStatus, setPomodoroStatus] =
-    useAtom<TPomodoroStatus>(PomodoroStatusA);
+  const [pomodoroStatus, setPomodoroStatus] = useAtom<TPomodoroStatus>(PomodoroStatusA);
+  const [alwaysOnTop, setAlwaysOnTop] = useAtom(AlwaysOnTopA);
+  const [selectedMonitor, setSelectedMonitor] = useAtom(SelectedMonitorA);
+  const [monitors, setMonitors] = useAtom(MonitorsA);
+  const todayStats = useAtomValue(todayStatsAtom);
+  const setStats = useSetAtom(StatsA);
 
-  // 计时器状态
-  const timerRef = useRef<ITimerRef | null>(null);
+  // 计时器引用
+  const timerRef = useRef<{ setTimeLeft: (time: number) => void } | null>(null);
   const preStateRef = useRef(pomodoroStatus);
-  const [timerVersion, setTimerVersion] = useState(0);
+
+  // 加载显示器列表
+  const loadMonitors = useCallback(async () => {
+    try {
+      const result = await invoke<MonitorListResult>("get_monitors");
+      setMonitors(result);
+      if (!selectedMonitor && result.primary_monitor) {
+        setSelectedMonitor(result.primary_monitor);
+      }
+    } catch (error) {
+      console.error("加载显示器失败:", error);
+    }
+  }, [setMonitors, setSelectedMonitor, selectedMonitor]);
 
   useEffect(() => {
-    if (preStateRef.current === "休息中" && pomodoroStatus === "专注中") {
-      setCurrentLoop((prev) => prev + 1);
-    }
-  }, [pomodoroStatus]);
+    loadMonitors();
+  }, [loadMonitors]);
 
+  // 处理置顶状态变化
   useEffect(() => {
-    if (currentTimeLeft !== 0) {
-      timerRef.current?.setTimeLeft(currentTimeLeft * 60);
-      setCurrentTimeLeft(0);
+    const updateAlwaysOnTop = async () => {
+      try {
+        await invoke("set_always_on_top", { alwaysOnTop });
+      } catch (error) {
+        console.error("设置置顶失败:", error);
+        toast.error("设置置顶失败");
+      }
+    };
+    updateAlwaysOnTop();
+  }, [alwaysOnTop]);
+
+  // 移动到指定显示器
+  const handleMonitorChange = useCallback(async (monitorName: string) => {
+    setSelectedMonitor(monitorName);
+    try {
+      await invoke("center_window_on_monitor", { 
+        monitorName,
+        window: null 
+      });
+      toast.success("已切换到目标显示器");
+    } catch (error) {
+      console.error("切换显示器失败:", error);
+      toast.error("切换显示器失败");
     }
-  }, [currentTimeLeft]);
+  }, [setSelectedMonitor]);
+
+  // 更新今日统计
+  const updateTodayStats = useCallback(() => {
+    setStats(prev => {
+      const today = new Date().toISOString().split('T')[0];
+      const existing = prev.find(s => s.date === today);
+      if (existing) {
+        return prev.map(s => 
+          s.date === today 
+            ? { 
+                ...s, 
+                completedPomodoros: s.completedPomodoros + 1,
+                totalFocusMinutes: s.totalFocusMinutes + focusTime,
+              }
+            : s
+        );
+      }
+      return [...prev, {
+        date: today,
+        completedPomodoros: 1,
+        totalFocusMinutes: focusTime,
+      }];
+    });
+  }, [setStats, focusTime]);
 
   // 显示休息提醒
   const showBreakOverlay = async () => {
-    await invoke(EPomodoroCommands.SHOW_BREAK_OVERLAY, {
-      params: {
-        break_time: breakTime,
-      },
-    });
+    try {
+      await invoke("show_notification", {
+        title: "专注时间结束",
+        body: `已完成一个番茄钟，开始休息 ${breakTime} 分钟吧！`,
+      });
+    } catch (error) {
+      console.error("显示通知失败:", error);
+    }
     await emit("showBreakOverlay", { breakTime });
   };
 
@@ -59,16 +149,12 @@ const Pomodoro = () => {
       setPomodoroStatus("专注中");
       setCurrentLoop(1);
     } else if (pomodoroStatus === "暂停中") {
-      // 从暂停状态恢复
-      preStateRef.current === "休息中"
-        ? setPomodoroStatus("休息中")
-        : setPomodoroStatus("专注中");
+      setPomodoroStatus(preStateRef.current === "休息中" ? "休息中" : "专注中");
     }
   };
 
   // 暂停番茄钟
   const pauseTimer = () => {
-    // 只有在专注中或休息中的状态才能暂停
     if (["专注中", "休息中"].includes(pomodoroStatus)) {
       preStateRef.current = pomodoroStatus;
       setPomodoroStatus("暂停中");
@@ -79,108 +165,248 @@ const Pomodoro = () => {
   const resetTimer = () => {
     setPomodoroStatus("准备就绪");
     setCurrentLoop(0);
+    setCurrentTimeLeft(0);
   };
 
-  // 将番茄钟状态映射到Timer组件状态
-  const mapPomodoroStatusToTimerStatus = (
-    status: TPomodoroStatus
-  ): TimerStatus => {
-    switch (status) {
-      case "准备就绪":
-        return "ready";
-      case "专注中":
-      case "休息中":
-        return "running";
-      case "暂停中":
-        return "paused";
-      default:
-        return "ready";
-    }
-  };
-
-  // 获取当前阶段的总时间（秒）
-  const getCurrentPhaseTime = () => {
-    return pomodoroStatus === "休息中" ? breakTime * 60 : focusTime * 60;
-  };
-
-  // 获取当前进度条颜色
-  const getProgressColor = () => {
-    switch (pomodoroStatus) {
-      case "专注中":
-        return "text-red-500 dark:text-red-400";
-      case "休息中":
-        return "text-green-500 dark:text-green-400";
-      default:
-        return "text-blue-500 dark:text-blue-400";
-    }
-  };
-
-  // 处理Timer组件的状态变化
-  const handleStatusChange = (status: TimerStatus) => {
-    switch (status) {
-      case "running":
-        startTimer();
-        break;
-      case "paused":
-        pauseTimer();
-        break;
-      case "ready":
-        resetTimer();
-        break;
-    }
-  };
-
-  // 处理Timer组件的完成事件
+  // 处理完成事件
   const onComplete = () => {
-    setTimerVersion((prev) => prev + 1);
     if (pomodoroStatus === "专注中") {
-      // 专注时间结束，显示休息提醒
+      updateTodayStats();
       showBreakOverlay();
       setPomodoroStatus("休息中");
     } else if (pomodoroStatus === "休息中") {
-      // 休息时间结束
       if (currentLoop < loopTimes) {
-        // 还有循环，继续专注
-        setCurrentLoop((prev) => prev + 1);
+        setCurrentLoop(prev => prev + 1);
         setPomodoroStatus("专注中");
       } else {
-        // 所有循环完成
+        toast.success("🎉 所有番茄钟已完成！", {
+          description: `今天已完成 ${todayStats.completedPomodoros + 1} 个番茄钟`
+        });
         resetTimer();
       }
     }
   };
 
+  // 映射状态
+  const mapPomodoroStatusToTimerStatus = (status: TPomodoroStatus): TimerStatus => {
+    switch (status) {
+      case "准备就绪": return "ready";
+      case "专注中":
+      case "休息中": return "running";
+      case "暂停中": return "paused";
+      default: return "ready";
+    }
+  };
+
+  // 获取当前阶段时间
+  const getCurrentPhaseTime = () => {
+    return pomodoroStatus === "休息中" ? breakTime * 60 : focusTime * 60;
+  };
+
+  // 获取进度颜色
+  const getProgressColor = () => {
+    switch (pomodoroStatus) {
+      case "专注中": return "text-red-500 dark:text-red-400";
+      case "休息中": return "text-green-500 dark:text-green-400";
+      default: return "text-blue-500 dark:text-blue-400";
+    }
+  };
+
+  // 处理状态变化
+  const handleStatusChange = (status: TimerStatus) => {
+    switch (status) {
+      case "running": startTimer(); break;
+      case "paused": pauseTimer(); break;
+      case "ready": resetTimer(); break;
+    }
+  };
+
   return (
-    <div className="p-6 max-w-5xl mx-auto">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-        {/* 番茄钟设置 */}
-        <ConfigForm />
+    <div className="min-h-screen bg-gradient-to-br from-background to-muted/20">
+      <div className="max-w-5xl mx-auto p-6 space-y-6">
+        {/* 顶部：统计数据 */}
+        <Card className="bg-card/50 backdrop-blur">
+          <CardContent className="pt-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-6">
+                <div className="flex items-center gap-2">
+                  <BarChart3 className="w-5 h-5 text-muted-foreground" />
+                  <span className="text-sm text-muted-foreground">今日完成</span>
+                </div>
+                <div className="flex gap-4">
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-red-500">{todayStats.completedPomodoros}</div>
+                    <div className="text-xs text-muted-foreground">番茄钟</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-green-500">{todayStats.totalFocusMinutes}</div>
+                    <div className="text-xs text-muted-foreground">专注分钟</div>
+                  </div>
+                </div>
+              </div>
+              
+              {/* 置顶开关 */}
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
+                  {alwaysOnTop ? (
+                    <Eye className="w-4 h-4 text-primary" />
+                  ) : (
+                    <EyeOff className="w-4 h-4 text-muted-foreground" />
+                  )}
+                  <Label htmlFor="always-on-top" className="text-sm cursor-pointer">
+                    置顶
+                  </Label>
+                </div>
+                <Switch
+                  id="always-on-top"
+                  checked={alwaysOnTop}
+                  onCheckedChange={setAlwaysOnTop}
+                />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
-        {/* 番茄钟计时器 */}
-        <div className=" p-8 rounded-xl shadow-lg flex flex-col items-center justify-center order-1 md:order-2">
-          <Timer
-            status={mapPomodoroStatusToTimerStatus(pomodoroStatus)}
-            version={timerVersion}
-            initialTime={getCurrentPhaseTime()}
-            progressColor={getProgressColor()}
-            label={pomodoroStatus}
-            subLabel={
-              pomodoroStatus !== "准备就绪"
-                ? `循环 ${currentLoop}/${loopTimes}`
-                : undefined
-            }
-            timerRef={timerRef}
-            onStatusChange={handleStatusChange}
-            onComplete={onComplete}
-            onReset={resetTimer}
-            className="mb-8"
-          />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* 左侧：配置 */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <span className="text-2xl">⚙️</span>
+                设置
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {/* 专注时间 */}
+              <div className="space-y-2">
+                <div className="flex justify-between">
+                  <Label>专注时间</Label>
+                  <span className="text-sm text-muted-foreground">{focusTime} 分钟</span>
+                </div>
+                <Slider
+                  value={[focusTime]}
+                  onValueChange={([v]) => useAtom(FocusTimeA)[1](v)}
+                  min={1}
+                  max={120}
+                  step={1}
+                  disabled={pomodoroStatus !== "准备就绪"}
+                />
+              </div>
 
-          {/* 状态信息 */}
-          <div className="mb-8 text-center">
-            {pomodoroStatus === "专注中" && <p>专注时间 {focusTime} 分钟</p>}
-            {pomodoroStatus === "休息中" && <p>休息时间 {breakTime} 分钟</p>}
-          </div>
+              {/* 休息时间 */}
+              <div className="space-y-2">
+                <div className="flex justify-between">
+                  <Label>休息时间</Label>
+                  <span className="text-sm text-muted-foreground">{breakTime} 分钟</span>
+                </div>
+                <Slider
+                  value={[breakTime]}
+                  onValueChange={([v]) => useAtom(BreakTimeA)[1](v)}
+                  min={1}
+                  max={60}
+                  step={1}
+                  disabled={pomodoroStatus !== "准备就绪"}
+                />
+              </div>
+
+              {/* 循环次数 */}
+              <div className="space-y-2">
+                <div className="flex justify-between">
+                  <Label>循环次数</Label>
+                  <span className="text-sm text-muted-foreground">{loopTimes} 次</span>
+                </div>
+                <Slider
+                  value={[loopTimes]}
+                  onValueChange={([v]) => useAtom(LoopTimesA)[1](v)}
+                  min={1}
+                  max={100}
+                  step={1}
+                  disabled={pomodoroStatus !== "准备就绪"}
+                />
+              </div>
+
+              {/* 显示器选择 */}
+              <div className="space-y-2">
+                <Label className="flex items-center gap-2">
+                  <Monitor className="w-4 h-4" />
+                  显示位置
+                </Label>
+                <Select
+                  value={selectedMonitor || "primary"}
+                  onValueChange={handleMonitorChange}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="选择显示器" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {monitors.monitors.map((monitor, index) => (
+                      <SelectItem 
+                        key={monitor.name || `monitor-${index}`}
+                        value={monitor.name || "primary"}
+                      >
+                        {monitor.is_primary ? "主显示器" : `显示器 ${index + 1}`} 
+                        ({monitor.width}x{monitor.height})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* 重新加载显示器按钮 */}
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={loadMonitors}
+                className="w-full"
+              >
+                刷新显示器列表
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* 右侧：计时器 */}
+          <Card className="flex flex-col items-center justify-center py-12">
+            <Timer
+              status={mapPomodoroStatusToTimerStatus(pomodoroStatus)}
+              initialTime={getCurrentPhaseTime()}
+              progressColor={getProgressColor()}
+              label={pomodoroStatus}
+              subLabel={
+                pomodoroStatus !== "准备就绪"
+                  ? `第 ${currentLoop} / ${loopTimes} 轮`
+                  : undefined
+              }
+              timerRef={timerRef}
+              onStatusChange={handleStatusChange}
+              onComplete={onComplete}
+              onReset={resetTimer}
+              className="mb-6"
+            />
+
+            {/* 状态信息 */}
+            <div className="text-center space-y-1">
+              {pomodoroStatus === "专注中" && (
+                <p className="text-red-500 dark:text-red-400">
+                  🔴 专注中 - 请远离手机！
+                </p>
+              )}
+              {pomodoroStatus === "休息中" && (
+                <p className="text-green-500 dark:text-green-400">
+                  🟢 休息中 - 站起来动一动！
+                </p>
+              )}
+              {pomodoroStatus === "暂停中" && (
+                <p className="text-yellow-500 dark:text-yellow-400">
+                  ⏸️ 已暂停
+                </p>
+              )}
+            </div>
+          </Card>
+        </div>
+
+        {/* 底部提示 */}
+        <div className="text-center text-sm text-muted-foreground">
+          <p>💡 提示：开启置顶功能后，计时器将始终显示在屏幕最上层</p>
         </div>
       </div>
     </div>

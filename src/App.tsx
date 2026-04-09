@@ -1,12 +1,14 @@
 import { Toaster } from "@/components/ui/sonner";
+import { Outlet } from "react-router-dom";
 import "./App.css";
-import Home from "./pages/home/Home";
 
 function App() {
   return (
-    <div className="flex h-screen">
+    <div className="min-h-screen bg-background">
       <Toaster />
-      <Home />
+      <main className="w-full h-screen overflow-auto">
+        <Outlet />
+      </main>
     </div>
   );
 }
