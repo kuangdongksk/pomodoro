@@ -7,13 +7,20 @@ import {
   CurrentTimeLeftA,
   PomodoroStatusA,
 } from "@/store/pomodoroStore";
+import {
+  VideoListA,
+  VideoPlayModeA,
+  UseVideoBackgroundA,
+  BreakMessageA,
+  CurrentVideoIndexA,
+} from "@/store/settingsStore";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { useInterval } from "ahooks";
 import dayjs from "dayjs";
 import duration from "dayjs/plugin/duration";
 import { useAtom, useSetAtom } from "jotai";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { Coffee, Play, SkipForward, Minus, Plus } from "lucide-react";
 
 dayjs.extend(duration);
@@ -23,14 +30,46 @@ interface BreakOverlayProps {
   defaultLoopTimes?: number;
 }
 
-const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOverlayProps) => {
+const BreakOverlay = (_props?: BreakOverlayProps) => {
   const [breakTime, setBreakTime] = useAtom(BreakTimeA);
   const [loopTimes] = useAtom(LoopTimesA);
   const setCurrentLoop = useSetAtom(CurrentLoopA);
   const setCurrentTimeLeft = useSetAtom(CurrentTimeLeftA);
   const setPomodoroStatus = useSetAtom(PomodoroStatusA);
 
+  // 设置相关
+  const [videoList] = useAtom(VideoListA);
+  const [videoPlayMode] = useAtom(VideoPlayModeA);
+  const [useVideoBackground] = useAtom(UseVideoBackgroundA);
+  const [breakMessage] = useAtom(BreakMessageA);
+  const [currentVideoIndex, setCurrentVideoIndex] = useAtom(CurrentVideoIndexA);
+
   const [remainingTime, setRemainingTime] = useState(breakTime * 60);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  // 获取当前应该播放的视频
+  const getCurrentVideo = useCallback(() => {
+    if (videoList.length === 0) return null;
+    
+    switch (videoPlayMode) {
+      case 'random':
+        return videoList[Math.floor(Math.random() * videoList.length)];
+      case 'sequential':
+        return videoList[currentVideoIndex % videoList.length];
+      case 'loop':
+      default:
+        return videoList[0];
+    }
+  }, [videoList, videoPlayMode, currentVideoIndex]);
+
+  // 更新视频索引（顺序播放时）
+  useEffect(() => {
+    if (videoPlayMode === 'sequential' && videoList.length > 0) {
+      setCurrentVideoIndex((prev) => (prev + 1) % videoList.length);
+    }
+  }, [videoPlayMode, videoList.length, setCurrentVideoIndex]);
+
+  const currentVideoSrc = getCurrentVideo();
 
   // 确保窗口置顶
   useEffect(() => {
@@ -120,35 +159,49 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
 
   return (
     <div className="relative w-full h-screen overflow-hidden">
-      {/* 动画背景 - 森林溪流主题 */}
+      {/* 背景 - 视频或动画 */}
       <div className="absolute inset-0 z-0">
-        <div className="w-full h-full relative overflow-hidden">
-          {/* 多层渐变叠加 */}
-          <div className="absolute inset-0 bg-gradient-to-b from-emerald-900/90 via-teal-800/80 to-cyan-900/90" />
-          
-          {/* 动态光斑效果 */}
-          <div className="absolute inset-0">
-            <div className="absolute w-96 h-96 rounded-full bg-emerald-400/20 blur-3xl animate-float-slow top-10 left-20" />
-            <div className="absolute w-80 h-80 rounded-full bg-teal-300/15 blur-3xl animate-float-slower bottom-20 right-10" />
-            <div className="absolute w-64 h-64 rounded-full bg-cyan-300/10 blur-3xl animate-float-medium top-1/2 left-1/2 -translate-x-1/2" />
+        {/* 视频背景 */}
+        {useVideoBackground && currentVideoSrc ? (
+          <video
+            ref={videoRef}
+            src={currentVideoSrc}
+            autoPlay
+            loop={videoPlayMode === 'loop'}
+            muted
+            playsInline
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          /* 动画背景 - 森林溪流主题 */
+          <div className="w-full h-full relative overflow-hidden">
+            {/* 多层渐变叠加 */}
+            <div className="absolute inset-0 bg-gradient-to-b from-emerald-900/90 via-teal-800/80 to-cyan-900/90" />
+            
+            {/* 动态光斑效果 */}
+            <div className="absolute inset-0">
+              <div className="absolute w-96 h-96 rounded-full bg-emerald-400/20 blur-3xl animate-float-slow top-10 left-20" />
+              <div className="absolute w-80 h-80 rounded-full bg-teal-300/15 blur-3xl animate-float-slower bottom-20 right-10" />
+              <div className="absolute w-64 h-64 rounded-full bg-cyan-300/10 blur-3xl animate-float-medium top-1/2 left-1/2 -translate-x-1/2" />
+            </div>
+            
+            {/* 水波纹效果 */}
+            <div className="absolute bottom-0 left-0 right-0 h-32">
+              <div className="absolute bottom-0 w-full h-16 bg-gradient-to-t from-emerald-900/60 to-transparent" />
+              <div className="absolute bottom-0 w-full h-8 bg-gradient-to-t from-teal-800/40 to-transparent animate-wave" />
+            </div>
+            
+            {/* 树叶飘落效果 */}
+            <div className="absolute inset-0 overflow-hidden pointer-events-none">
+              <div className="absolute w-4 h-4 rounded-full bg-emerald-200/30 animate-fall-1" style={{ left: '10%', animationDelay: '0s' }} />
+              <div className="absolute w-3 h-3 rounded-full bg-teal-200/20 animate-fall-2" style={{ left: '25%', animationDelay: '2s' }} />
+              <div className="absolute w-5 h-5 rounded-full bg-green-200/25 animate-fall-3" style={{ left: '45%', animationDelay: '1s' }} />
+              <div className="absolute w-3 h-3 rounded-full bg-lime-200/20 animate-fall-1" style={{ left: '65%', animationDelay: '3s' }} />
+              <div className="absolute w-4 h-4 rounded-full bg-emerald-200/30 animate-fall-2" style={{ left: '80%', animationDelay: '0.5s' }} />
+              <div className="absolute w-3 h-3 rounded-full bg-cyan-200/25 animate-fall-3" style={{ left: '90%', animationDelay: '2.5s' }} />
+            </div>
           </div>
-          
-          {/* 水波纹效果 */}
-          <div className="absolute bottom-0 left-0 right-0 h-32">
-            <div className="absolute bottom-0 w-full h-16 bg-gradient-to-t from-emerald-900/60 to-transparent" />
-            <div className="absolute bottom-0 w-full h-8 bg-gradient-to-t from-teal-800/40 to-transparent animate-wave" />
-          </div>
-          
-          {/* 树叶飘落效果 */}
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            <div className="absolute w-4 h-4 rounded-full bg-emerald-200/30 animate-fall-1" style={{ left: '10%', animationDelay: '0s' }} />
-            <div className="absolute w-3 h-3 rounded-full bg-teal-200/20 animate-fall-2" style={{ left: '25%', animationDelay: '2s' }} />
-            <div className="absolute w-5 h-5 rounded-full bg-green-200/25 animate-fall-3" style={{ left: '45%', animationDelay: '1s' }} />
-            <div className="absolute w-3 h-3 rounded-full bg-lime-200/20 animate-fall-1" style={{ left: '65%', animationDelay: '3s' }} />
-            <div className="absolute w-4 h-4 rounded-full bg-emerald-200/30 animate-fall-2" style={{ left: '80%', animationDelay: '0.5s' }} />
-            <div className="absolute w-3 h-3 rounded-full bg-cyan-200/25 animate-fall-3" style={{ left: '90%', animationDelay: '2.5s' }} />
-          </div>
-        </div>
+        )}
         
         {/* 遮罩 */}
         <div className="absolute inset-0 bg-black/30" />
@@ -188,9 +241,9 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
             {/* 标题 */}
             <div className="text-center mb-8">
               <h2 className="text-3xl font-bold text-foreground tracking-tight mb-2">
-                休息时间
+                {breakMessage.title}
               </h2>
-              <p className="text-muted-foreground text-sm">站起来动一动，让眼睛休息一下</p>
+              <p className="text-muted-foreground text-sm">{breakMessage.subtitle}</p>
             </div>
 
             {/* 大号计时器 */}
@@ -317,7 +370,7 @@ const BreakOverlay = ({ defaultBreakTime = 5, defaultLoopTimes = 25 }: BreakOver
             {/* 底部提示 */}
             <div className="mt-6 text-center">
               <p className="text-xs text-muted-foreground">
-                建议：起身活动一下，眺望远方
+                {breakMessage.tip}
               </p>
             </div>
           </div>

@@ -3,6 +3,7 @@ import Pomodoro from "@/pages/Pomodoro/Pomodoro";
 import { createBrowserRouter } from "react-router-dom";
 import BreakOverlay from "../pages/Pomodoro/BreakOverlay";
 import FocusOverlay from "../pages/Pomodoro/FocusOverlay";
+import Settings from "../pages/Settings/Settings";
 
 export interface RouteConfig {
   path: string;
@@ -28,6 +29,10 @@ const router = createBrowserRouter([
   {
     path: "/focus-overlay",
     element: <FocusOverlay />,
+  },
+  {
+    path: "/settings",
+    element: <Settings />,
   },
 ]);
 

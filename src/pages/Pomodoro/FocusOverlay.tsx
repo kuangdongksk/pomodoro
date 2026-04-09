@@ -2,11 +2,9 @@ import { Timer, TimerStatus } from "@/components/Timer";
 import {
   FocusTimeA,
   CurrentLoopA,
-  PomodoroStatusA,
 } from "@/store/pomodoroStore";
 import { useAtomValue } from "jotai";
 import { useCallback } from "react";
-import { RotateCcw } from "lucide-react";
 
 export type TFocusStatus = "专注中" | "暂停中";
 
@@ -18,7 +16,6 @@ interface FocusOverlayProps {
 const FocusOverlay = ({ onComplete, onClose }: FocusOverlayProps) => {
   const focusTime = useAtomValue(FocusTimeA);
   const currentLoop = useAtomValue(CurrentLoopA);
-  const pomodoroStatus = useAtomValue(PomodoroStatusA);
 
   const handleStatusChange = useCallback((status: TimerStatus) => {
     if (status === "ready" && onClose) {

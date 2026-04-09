@@ -33,7 +33,9 @@ import {
   BarChart3,
   Minus,
   Plus,
+  Settings,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export type TPomodoroStatus = "准备就绪" | "专注中" | "暂停中" | "休息中";
 
@@ -42,7 +44,7 @@ const Pomodoro = () => {
   const focusTime = useAtomValue(FocusTimeA);
   const breakTime = useAtomValue(BreakTimeA);
   const loopTimes = useAtomValue(LoopTimesA);
-  const [currentTimeLeft, setCurrentTimeLeft] = useAtom(CurrentTimeLeftA);
+  const [, setCurrentTimeLeft] = useAtom(CurrentTimeLeftA);
   const [currentLoop, setCurrentLoop] = useAtom(CurrentLoopA);
   const [pomodoroStatus, setPomodoroStatus] = useAtom<TPomodoroStatus>(PomodoroStatusA);
   const [selectedMonitor, setSelectedMonitor] = useAtom(SelectedMonitorA);
@@ -279,6 +281,12 @@ const Pomodoro = () => {
                   </div>
                 </div>
               </div>
+              <Button variant="ghost" size="sm" asChild>
+                <Link to="/settings">
+                  <Settings className="w-4 h-4 mr-1" />
+                  设置
+                </Link>
+              </Button>
             </div>
           </CardContent>
         </Card>
