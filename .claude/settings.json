@@ -1,0 +1,7 @@
+{
+  "enabledPlugins": {
+    "前端开发包@sasa-claude-market": true,
+    "cnb-tools-plugin@sasa-claude-market": true
+  },
+  "env": {}
+}

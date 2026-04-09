@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
@@ -28,7 +27,6 @@ import {
 } from "@/store/pomodoroStore";
 import { invoke } from "@tauri-apps/api/core";
 import { emit } from "@tauri-apps/api/event";
-import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useEffect, useRef, useCallback } from "react";
 import { toast } from "sonner";
@@ -37,8 +35,6 @@ import {
   Eye,
   EyeOff,
   BarChart3,
-  RotateCcw,
-  Volume2,
 } from "lucide-react";
 
 export type TPomodoroStatus = "准备就绪" | "专注中" | "暂停中" | "休息中";
@@ -56,6 +52,11 @@ const Pomodoro = () => {
   const [monitors, setMonitors] = useAtom(MonitorsA);
   const todayStats = useAtomValue(todayStatsAtom);
   const setStats = useSetAtom(StatsA);
+
+  // 设置函数
+  const setFocusTime = useSetAtom(FocusTimeA);
+  const setBreakTime = useSetAtom(BreakTimeA);
+  const setLoopTimes = useSetAtom(LoopTimesA);
 
   // 计时器引用
   const timerRef = useRef<{ setTimeLeft: (time: number) => void } | null>(null);
@@ -221,6 +222,8 @@ const Pomodoro = () => {
     }
   };
 
+  const isConfigDisabled = pomodoroStatus !== "准备就绪";
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-background to-muted/20">
       <div className="max-w-5xl mx-auto p-6 space-y-6">
@@ -285,11 +288,11 @@ const Pomodoro = () => {
                 </div>
                 <Slider
                   value={[focusTime]}
-                  onValueChange={([v]) => useAtom(FocusTimeA)[1](v)}
+                  onValueChange={([v]) => setFocusTime(v)}
                   min={1}
                   max={120}
                   step={1}
-                  disabled={pomodoroStatus !== "准备就绪"}
+                  disabled={isConfigDisabled}
                 />
               </div>
 
@@ -301,11 +304,11 @@ const Pomodoro = () => {
                 </div>
                 <Slider
                   value={[breakTime]}
-                  onValueChange={([v]) => useAtom(BreakTimeA)[1](v)}
+                  onValueChange={([v]) => setBreakTime(v)}
                   min={1}
                   max={60}
                   step={1}
-                  disabled={pomodoroStatus !== "准备就绪"}
+                  disabled={isConfigDisabled}
                 />
               </div>
 
@@ -317,11 +320,11 @@ const Pomodoro = () => {
                 </div>
                 <Slider
                   value={[loopTimes]}
-                  onValueChange={([v]) => useAtom(LoopTimesA)[1](v)}
+                  onValueChange={([v]) => setLoopTimes(v)}
                   min={1}
                   max={100}
                   step={1}
-                  disabled={pomodoroStatus !== "准备就绪"}
+                  disabled={isConfigDisabled}
                 />
               </div>
 

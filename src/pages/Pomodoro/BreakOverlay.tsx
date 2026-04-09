@@ -11,8 +11,9 @@ import { useInterval } from "ahooks";
 import dayjs from "dayjs";
 import duration from "dayjs/plugin/duration";
 import { useAtom, useSetAtom } from "jotai";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Coffee, Play } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
 
 dayjs.extend(duration);
 

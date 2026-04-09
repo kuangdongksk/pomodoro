@@ -1,76 +1,43 @@
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
-  SidebarTrigger,
 } from "@/components/ui/sidebar";
+import AccessAlarmsIcon from "@mui/icons-material/AccessAlarms";
+import SettingsIcon from "@mui/icons-material/Settings";
+import { useNavigate } from "react-router-dom";
+import TauriSvg from "../../../assets/tauri.svg";
 
 export interface IAppSidebarProps {}
 
 const routeData = {
   navMain: [
     {
-      title: "Getting Started",
-      url: "/",
-      items: [
-        {
-          title: "Installation",
-          url: "/",
-        },
-        {
-          title: "Project Structure",
-          url: "/",
-        },
-      ],
-    },
-    {
-      title: "笔记",
-      url: "/vditorNote",
-      items: [
-        {
-          title: "Routing",
-          url: "#",
-        },
-        {
-          title: "Data Fetching",
-          url: "#",
-          isActive: true,
-        },
-        {
-          title: "Rendering",
-          url: "#",
-        },
-      ],
-    },
-    {
       title: "番茄钟",
       url: "/pomodoro",
-      items: [],
+      icon: <AccessAlarmsIcon />,
     },
     {
       title: "设置",
       url: "/setting",
-      items: [],
+      icon: <SettingsIcon />,
     },
   ],
 };
 
 function AppSidebar(props: IAppSidebarProps) {
   const {} = props;
+  const navigate = useNavigate();
 
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">工具箱</h2>
+          <img className="w-[24px] h-[24px]" src={TauriSvg} alt="tauri" />
         </div>
       </SidebarHeader>
       <SidebarContent>
@@ -81,33 +48,18 @@ function AppSidebar(props: IAppSidebarProps) {
                 <SidebarMenuButton
                   asChild
                   isActive={item.url === location.pathname}
+                  onClick={() => navigate(item.url)}
                 >
-                  <a href={item.url} className="font-medium">
-                    {item.title}
-                  </a>
+                  <span>
+                    <span>{item.icon && item.icon}</span>
+                    <span>{item.title}</span>
+                  </span>
                 </SidebarMenuButton>
-                {item.items?.length ? (
-                  <SidebarMenuSub>
-                    {item.items.map((item) => (
-                      <SidebarMenuSubItem key={item.title}>
-                        <SidebarMenuSubButton
-                          asChild
-                          isActive={item.url === location.pathname}
-                        >
-                          <a href={item.url}>{item.title}</a>
-                        </SidebarMenuSubButton>
-                      </SidebarMenuSubItem>
-                    ))}
-                  </SidebarMenuSub>
-                ) : null}
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="text-right">
-        <SidebarTrigger />
-      </SidebarFooter>
     </Sidebar>
   );
 }
