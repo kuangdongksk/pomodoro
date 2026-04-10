@@ -1,3 +1,5 @@
+@import "tailwindcss";
+
 :root {
   --radius: 0.625rem;
   --background: oklch(1 0 0);
@@ -37,25 +39,30 @@
   --radius: 0.4rem;
   --shadow-2xs: 3px 3px 0px 0px hsl(325.78 58.18% 56.86% / 0.5);
   --shadow-xs: 3px 3px 0px 0px hsl(325.78 58.18% 56.86% / 0.5);
-  --shadow-sm: 3px 3px 0px 0px hsl(325.78 58.18% 56.86% / 1),
+  --shadow-sm:
+    3px 3px 0px 0px hsl(325.78 58.18% 56.86% / 1),
     3px 1px 2px -1px hsl(325.78 58.18% 56.86% / 1);
-  --shadow: 3px 3px 0px 0px hsl(325.78 58.18% 56.86% / 1),
+  --shadow:
+    3px 3px 0px 0px hsl(325.78 58.18% 56.86% / 1),
     3px 1px 2px -1px hsl(325.78 58.18% 56.86% / 1);
-  --shadow-md: 3px 3px 0px 0px hsl(325.78 58.18% 56.86% / 1),
+  --shadow-md:
+    3px 3px 0px 0px hsl(325.78 58.18% 56.86% / 1),
     3px 2px 4px -1px hsl(325.78 58.18% 56.86% / 1);
-  --shadow-lg: 3px 3px 0px 0px hsl(325.78 58.18% 56.86% / 1),
+  --shadow-lg:
+    3px 3px 0px 0px hsl(325.78 58.18% 56.86% / 1),
     3px 4px 6px -1px hsl(325.78 58.18% 56.86% / 1);
-  --shadow-xl: 3px 3px 0px 0px hsl(325.78 58.18% 56.86% / 1),
+  --shadow-xl:
+    3px 3px 0px 0px hsl(325.78 58.18% 56.86% / 1),
     3px 8px 10px -1px hsl(325.78 58.18% 56.86% / 1);
   --shadow-2xl: 3px 3px 0px 0px hsl(325.78 58.18% 56.86% / 2.5);
-  
+
   /* 休息页面背景渐变变量 */
   --break-gradient-start: oklch(0.35 0.12 165);
-  --break-gradient-mid: oklch(0.40 0.10 180);
+  --break-gradient-mid: oklch(0.4 0.1 180);
   --break-gradient-end: oklch(0.45 0.08 195);
-  --break-glow-1: oklch(0.70 0.15 160 / 0.2);
+  --break-glow-1: oklch(0.7 0.15 160 / 0.2);
   --break-glow-2: oklch(0.65 0.12 175 / 0.15);
-  --break-glow-3: oklch(0.60 0.10 190 / 0.1);
+  --break-glow-3: oklch(0.6 0.1 190 / 0.1);
   --break-overlay: oklch(0 0 0 / 0.3);
 }
 
@@ -97,15 +104,20 @@
   --radius: 0.4rem;
   --shadow-2xs: 3px 3px 0px 0px hsl(206.1538 28.0576% 27.2549% / 0.5);
   --shadow-xs: 3px 3px 0px 0px hsl(206.1538 28.0576% 27.2549% / 0.5);
-  --shadow-sm: 3px 3px 0px 0px hsl(206.1538 28.0576% 27.2549% / 1),
+  --shadow-sm:
+    3px 3px 0px 0px hsl(206.1538 28.0576% 27.2549% / 1),
     3px 1px 2px -1px hsl(206.1538 28.0576% 27.2549% / 1);
-  --shadow: 3px 3px 0px 0px hsl(206.1538 28.0576% 27.2549% / 1),
+  --shadow:
+    3px 3px 0px 0px hsl(206.1538 28.0576% 27.2549% / 1),
     3px 1px 2px -1px hsl(206.1538 28.0576% 27.2549% / 1);
-  --shadow-md: 3px 3px 0px 0px hsl(206.1538 28.0576% 27.2549% / 1),
+  --shadow-md:
+    3px 3px 0px 0px hsl(206.1538 28.0576% 27.2549% / 1),
     3px 2px 4px -1px hsl(206.1538 28.0576% 27.2549% / 1);
-  --shadow-lg: 3px 3px 0px 0px hsl(206.1538 28.0576% 27.2549% / 1),
+  --shadow-lg:
+    3px 3px 0px 0px hsl(206.1538 28.0576% 27.2549% / 1),
     3px 4px 6px -1px hsl(206.1538 28.0576% 27.2549% / 1);
-  --shadow-xl: 3px 3px 0px 0px hsl(206.1538 28.0576% 27.2549% / 1),
+  --shadow-xl:
+    3px 3px 0px 0px hsl(206.1538 28.0576% 27.2549% / 1),
     3px 8px 10px -1px hsl(206.1538 28.0576% 27.2549% / 1);
   --shadow-2xl: 3px 3px 0px 0px hsl(206.1538 28.0576% 27.2549% / 2.5);
 }
@@ -174,6 +186,7 @@
   --color-break-glow-3: var(--break-glow-3);
   --color-break-overlay: var(--break-overlay);
 }
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -186,42 +199,61 @@
 /* 休息页面背景样式 */
 @layer components {
   .break-overlay {
-    background: linear-gradient(to bottom, var(--break-gradient-start), var(--break-gradient-mid), var(--break-gradient-end));
+    background: linear-gradient(
+      to bottom,
+      var(--break-gradient-start),
+      var(--break-gradient-mid),
+      var(--break-gradient-end)
+    );
   }
-  
+
   .break-gradient {
-    background: linear-gradient(to bottom, var(--break-gradient-start), var(--break-gradient-mid), var(--break-gradient-end));
+    background: linear-gradient(
+      to bottom,
+      var(--break-gradient-start),
+      var(--break-gradient-mid),
+      var(--break-gradient-end)
+    );
   }
-  
+
   .break-gradient-overlay {
-    background: linear-gradient(to bottom, var(--break-gradient-start), var(--break-gradient-mid), var(--break-gradient-end));
+    background: linear-gradient(
+      to bottom,
+      var(--break-gradient-start),
+      var(--break-gradient-mid),
+      var(--break-gradient-end)
+    );
   }
-  
+
   .break-glow-1 {
     background: var(--break-glow-1);
   }
-  
+
   .break-glow-2 {
     background: var(--break-glow-2);
   }
-  
+
   .break-glow-3 {
     background: var(--break-glow-3);
   }
-  
+
   .break-overlay-mask {
     background: var(--break-overlay);
   }
-  
+
   .break-wave-gradient {
-    background: linear-gradient(to top, var(--break-gradient-start), transparent);
+    background: linear-gradient(
+      to top,
+      var(--break-gradient-start),
+      transparent
+    );
   }
-  
+
   .break-wave {
     background: var(--break-gradient-mid);
     opacity: 0.4;
   }
-  
+
   .break-leaf-1,
   .break-leaf-2,
   .break-leaf-3,
@@ -232,7 +264,7 @@
     opacity: 0.25;
   }
 
-    /* 玻璃卡片 - 更透明、更圆润 */
+  /* 玻璃卡片 - 更透明、更圆润 */
   .break-card {
     background: oklch(1 0 0 / 0.12);
     backdrop-filter: blur(24px) saturate(180%);
@@ -240,7 +272,7 @@
     border: 1px solid oklch(1 0 0 / 0.18);
     border-radius: 3rem;
     padding: 2rem;
-    box-shadow: 
+    box-shadow:
       0 8px 32px oklch(0 0 0 / 0.08),
       0 0 0 1px oklch(1 0 0 / 0.05) inset,
       0 1px 0 0 oklch(1 0 0 / 0.4) inset;
@@ -250,7 +282,7 @@
 
   /* 玻璃高光效果 */
   .break-card::before {
-    content: '';
+    content: "";
     position: absolute;
     top: 0;
     left: 0;
@@ -267,7 +299,7 @@
 
   /* 玻璃边缘光效 */
   .break-card::after {
-    content: '';
+    content: "";
     position: absolute;
     inset: 0;
     border-radius: 3rem;
@@ -278,8 +310,12 @@
       oklch(1 0 0 / 0.05) 50%,
       oklch(1 0 0 / 0.08)
     );
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
     pointer-events: none;
@@ -378,7 +414,7 @@
   inset: 0;
   z-index: 4;
   border-radius: inherit;
-  box-shadow: 
+  box-shadow:
     inset 1px 1px 0px 0px oklch(1 0 0 / 0.5),
     inset -1px -1px 0px 0px oklch(1 0 0 / 0.6);
   pointer-events: none;
@@ -390,7 +426,7 @@
   inset: 1px;
   z-index: 4;
   border-radius: inherit;
-  box-shadow: 
+  box-shadow:
     inset 2px 2px 6px 2px oklch(1 0 0 / 0.15),
     inset -2px -2px 4px -1px oklch(1 0 0 / 0.15);
   pointer-events: none;
@@ -403,7 +439,7 @@
   -webkit-backdrop-filter: blur(16px) saturate(160%);
   border: 1px solid oklch(1 0 0 / 0.12);
   border-radius: 1.25rem;
-  box-shadow: 
+  box-shadow:
     inset 0 1px 0 0 oklch(1 0 0 / 0.4),
     inset 0 -1px 0 0 oklch(0 0 0 / 0.05);
 }
@@ -415,7 +451,7 @@
   -webkit-backdrop-filter: blur(16px) saturate(160%);
   border: 1px solid oklch(1 0 0 / 0.15);
   border-radius: 1.25rem;
-  box-shadow: 
+  box-shadow:
     0 2px 8px oklch(0 0 0 / 0.06),
     inset 0 1px 0 0 oklch(1 0 0 / 0.35);
   transition: all 0.2s ease;
@@ -423,7 +459,7 @@
 
 .liquid-glass-button:hover {
   background: oklch(1 0 0 / 0.18);
-  box-shadow: 
+  box-shadow:
     0 4px 16px oklch(0 0 0 / 0.08),
     inset 0 1px 0 0 oklch(1 0 0 / 0.45);
 }
