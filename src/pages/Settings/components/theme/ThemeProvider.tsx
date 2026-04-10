@@ -67,30 +67,11 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     <>
       {error && (
         <div
-          style={{
-            position: "fixed",
-            bottom: "20px",
-            right: "20px",
-            backgroundColor: "#f8d7da",
-            color: "#721c24",
-            padding: "10px 15px",
-            borderRadius: "4px",
-            boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
-            zIndex: 9999,
-            animation: "fadeIn 0.3s ease-in-out",
-          }}
+          className="fixed bottom-5 right-5 z-[9999] rounded-md bg-destructive/10 px-4 py-2.5 text-sm text-destructive shadow-lg animate-in fade-in slide-in-from-bottom-2"
         >
           {error}
         </div>
       )}
-      <style>
-        {`
-          @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-          }
-        `}
-      </style>
       {children}
     </>
   );

@@ -13,8 +13,7 @@
 
   /* 外部阴影 - 营造浮起感 */
   --crystal-shadow:
-    0 8px 32px oklch(0 0 0 / 0.12),
-    0 2px 8px oklch(0 0 0 / 0.08);
+    0 8px 32px oklch(0 0 0 / 0.12), 0 2px 8px oklch(0 0 0 / 0.08);
 
   /* 顶部高光 - 模拟光线反射 */
   --crystal-highlight: linear-gradient(
@@ -27,10 +26,8 @@
 
   /* 内部光效 - 营造通透感 */
   --crystal-inner-glow:
-    inset 0 1px 0 0 oklch(1 0 0 / 0.5),
-    inset 0 -1px 0 0 oklch(1 0 0 / 0.08),
-    inset 1px 0 0 0 oklch(1 0 0 / 0.3),
-    inset -1px 0 0 0 oklch(1 0 0 / 0.25);
+    inset 0 1px 0 0 oklch(1 0 0 / 0.5), inset 0 -1px 0 0 oklch(1 0 0 / 0.08),
+    inset 1px 0 0 0 oklch(1 0 0 / 0.3), inset -1px 0 0 0 oklch(1 0 0 / 0.25);
 
   /* 边缘光晕 */
   --crystal-edge-glow: linear-gradient(
@@ -48,9 +45,7 @@
   border: 1px solid var(--crystal-border);
   border-radius: var(--crystal-radius);
   padding: var(--crystal-padding);
-  box-shadow:
-    var(--crystal-shadow),
-    var(--crystal-inner-glow);
+  box-shadow: var(--crystal-shadow), var(--crystal-inner-glow);
   position: relative;
   overflow: hidden;
 
@@ -109,7 +104,11 @@
   left: 12%;
   width: 12px;
   height: 12px;
-  background: radial-gradient(circle, oklch(1 0 0 / 0.8) 0%, oklch(1 0 0 / 0) 70%);
+  background: radial-gradient(
+    circle,
+    oklch(1 0 0 / 0.8) 0%,
+    oklch(1 0 0 / 0) 70%
+  );
   border-radius: 50%;
   filter: blur(2px);
   z-index: 4;
@@ -123,7 +122,11 @@
   right: 15%;
   width: 8px;
   height: 8px;
-  background: radial-gradient(circle, oklch(1 0 0 / 0.6) 0%, oklch(1 0 0 / 0) 60%);
+  background: radial-gradient(
+    circle,
+    oklch(1 0 0 / 0.6) 0%,
+    oklch(1 0 0 / 0) 60%
+  );
   border-radius: 50%;
   filter: blur(1.5px);
   z-index: 4;
@@ -137,7 +140,11 @@
   left: 30%;
   width: 6px;
   height: 6px;
-  background: radial-gradient(circle, oklch(1 0 0 / 0.4) 0%, oklch(1 0 0 / 0) 50%);
+  background: radial-gradient(
+    circle,
+    oklch(1 0 0 / 0.4) 0%,
+    oklch(1 0 0 / 0) 50%
+  );
   border-radius: 50%;
   filter: blur(1px);
   z-index: 4;
@@ -191,7 +198,8 @@
    ============================ */
 
 @keyframes timer-breathe {
-  0%, 100% {
+  0%,
+  100% {
     transform: scale(1);
   }
   50% {

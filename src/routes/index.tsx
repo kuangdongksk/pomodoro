@@ -2,7 +2,7 @@ import App from "@/App";
 import Pomodoro from "@/pages/Pomodoro/Pomodoro";
 import { createBrowserRouter } from "react-router-dom";
 import BreakOverlay from "../pages/Break";
-import FocusOverlay from "../pages/Focus";
+import FocusOverlay from "../pages/Pomodoro/components/Focus";
 import Settings from "../pages/Settings/Settings";
 
 export interface RouteConfig {

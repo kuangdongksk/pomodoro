@@ -12,12 +12,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Form,
   FormControl,
@@ -80,7 +75,7 @@ const ConfigForm: React.FC<ConfigFormProps> = ({}) => {
         description: `专注: ${focusTime}分钟, 休息: ${breakTime}分钟, 循环: ${loopTimes}次`,
       });
     },
-    [setBreakTime, setFocusTime, setLoopTimes]
+    [setBreakTime, setFocusTime, setLoopTimes],
   );
 
   // 状态管理
@@ -109,7 +104,7 @@ const ConfigForm: React.FC<ConfigFormProps> = ({}) => {
 
   // 删除配置的处理函数
   const handleDeleteConfig = async (
-    configToDelete: PomodoroConfig & { name: string }
+    configToDelete: PomodoroConfig & { name: string },
   ) => {
     await deleteConfig({
       configToDelete,

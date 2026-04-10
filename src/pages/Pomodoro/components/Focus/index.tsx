@@ -1,10 +1,8 @@
+import { TimerStatus } from "@/components/Timer/types";
 import { VideoBackground } from "@/components/VideoBackground";
-import { Timer, TimerStatus } from "@/components/Timer";
-import {
-  FocusTimeA,
-  CurrentLoopA,
-} from "@/store/pomodoroStore";
+import { CurrentLoopA, FocusTimeA } from "@/store/pomodoroStore";
 import { useAtomValue } from "jotai";
+import { Timer } from "lucide-react";
 import { useCallback } from "react";
 import "./styles.css";
 
@@ -19,11 +17,14 @@ const FocusOverlay = ({ onComplete, onClose }: FocusOverlayProps) => {
   const focusTime = useAtomValue(FocusTimeA);
   const currentLoop = useAtomValue(CurrentLoopA);
 
-  const handleStatusChange = useCallback((status: TimerStatus) => {
-    if (status === "ready" && onClose) {
-      onClose();
-    }
-  }, [onClose]);
+  const handleStatusChange = useCallback(
+    (status: TimerStatus) => {
+      if (status === "ready" && onClose) {
+        onClose();
+      }
+    },
+    [onClose],
+  );
 
   const handleComplete = useCallback(() => {
     if (onComplete) {
@@ -47,9 +48,6 @@ const FocusOverlay = ({ onComplete, onClose }: FocusOverlayProps) => {
         <div className="w-full max-w-2xl crystal-glass">
           <div className="crystal-glass-card">
             {/* 水滴风格高光点 */}
-            <div className="highlight-point-1" />
-            <div className="highlight-point-2" />
-            <div className="highlight-point-3" />
 
             <div className="flex flex-col items-center">
               <Timer

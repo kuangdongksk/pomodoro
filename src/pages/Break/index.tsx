@@ -21,6 +21,9 @@ import {
 } from "@/store/settingsStore";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+
+// 检测是否在 Tauri 环境中运行
+const isTauri = () => typeof window !== "undefined" && window.__TAURI__;
 import { useInterval } from "ahooks";
 import dayjs from "dayjs";
 import duration from "dayjs/plugin/duration";
@@ -50,6 +53,7 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
 
   // 确保窗口置顶
   useEffect(() => {
+    if (!isTauri()) return;
     const setAlwaysOnTop = async () => {
       try {
         await invoke("set_always_on_top", { alwaysOnTop: true });
@@ -102,26 +106,30 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
   const endBreak = async () => {
     setPomodoroStatus("专注中");
     setCurrentLoop((prev) => prev + 1);
-    try {
-      await invoke("set_always_on_top", { alwaysOnTop: false });
-    } catch (error) {
-      console.error("关闭置顶失败:", error);
+    if (isTauri()) {
+      try {
+        await invoke("set_always_on_top", { alwaysOnTop: false });
+      } catch (error) {
+        console.error("关闭置顶失败:", error);
+      }
+      const { getCurrentWindow } = await import("@tauri-apps/api/window");
+      await getCurrentWindow().close();
     }
-    const { getCurrentWindow } = await import("@tauri-apps/api/window");
-    await getCurrentWindow().close();
   };
 
   // 推迟5分钟后继续专注
   const postponeBreak = async () => {
     setPomodoroStatus("专注中");
     setCurrentTimeLeft(5);
-    try {
-      await invoke("set_always_on_top", { alwaysOnTop: false });
-    } catch (error) {
-      console.error("关闭置顶失败:", error);
+    if (isTauri()) {
+      try {
+        await invoke("set_always_on_top", { alwaysOnTop: false });
+      } catch (error) {
+        console.error("关闭置顶失败:", error);
+      }
+      const { getCurrentWindow } = await import("@tauri-apps/api/window");
+      await getCurrentWindow().close();
     }
-    const { getCurrentWindow } = await import("@tauri-apps/api/window");
-    await getCurrentWindow().close();
   };
 
   // 计算进度
