@@ -8,6 +8,7 @@ import router from "./routes";
 import api from "./services/api";
 import { serviceOptions } from "./services/index.defs";
 import { Toaster } from "./components/ui/sonner";
+import "./index.css";
 
 serviceOptions.axios = api;
 
