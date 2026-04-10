@@ -16,6 +16,9 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     const loadTheme = async () => {
       // 动态导入主题
       switch (theme) {
+        case "default":
+          await import("@/styles/themes/default.css");
+          break;
         case "Bubblegum":
           await import("@/styles/themes/Bubblegum.css");
 
@@ -39,7 +42,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
           await import("@/styles/themes/customs/紫色1.css");
           break;
         default:
-          await import("@/styles/themes/Perpetuity.css");
+          await import("@/styles/themes/default.css");
           console.error(`主题 "${theme}" 不存在，已回退到默认主题。`);
           setError(`主题 "${theme}" 不存在，已回退到默认主题。`);
           return;

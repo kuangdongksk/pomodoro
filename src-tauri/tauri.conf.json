@@ -1,12 +1,11 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/schema.json",
   "identifier": "com.desktop-tools.dev",
-  "productName": "desktop-tools",
-  "version": "0.1.5",
+  "productName": "Pomodoro",
+  "version": "0.2.0",
   "build": {
     "beforeBuildCommand": "pnpm run web:build",
     "beforeDevCommand": "pnpm run web:dev",
-
     "frontendDist": "../dist",
     "devUrl": "http://localhost:1500/"
   },
@@ -17,11 +16,14 @@
     "windows": [
       {
         "label": "main",
-        "title": "桌面工具集",
-        "width": 1024,
-        "height": 768,
+        "title": "番茄钟",
+        "width": 800,
+        "height": 600,
+        "minWidth": 600,
+        "minHeight": 500,
         "resizable": true,
-        "fullscreen": false
+        "fullscreen": false,
+        "center": true
       }
     ]
   },
@@ -35,5 +37,10 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ]
+  },
+  "plugins": {
+    "notification": {
+      "all": true
+    }
   }
 }

@@ -1,14 +1,12 @@
 import App from "@/App";
-import { ReactNode } from "react";
+import Pomodoro from "@/pages/Pomodoro/Pomodoro";
 import { createBrowserRouter } from "react-router-dom";
-import BreakOverlay from "../pages/Pomodoro/BreakOverlay";
-import Pomodoro from "../pages/Pomodoro/Pomodoro";
-import Setting from "../pages/Setting/Setting";
+import BreakOverlay from "../pages/Break";
+import FocusOverlay from "../pages/Focus";
+import Settings from "../pages/Settings/Settings";
 
 export interface RouteConfig {
   path: string;
-  element: ReactNode;
-  icon?: ReactNode;
   title?: string;
   children?: RouteConfig[];
 }
@@ -19,12 +17,12 @@ const router = createBrowserRouter([
     element: <App />,
     children: [
       {
-        path: "/pomodoro",
+        path: "/",
         element: <Pomodoro />,
       },
       {
-        path: "/setting",
-        element: <Setting />,
+        path: "/settings",
+        element: <Settings />,
       },
     ],
   },
@@ -32,6 +30,17 @@ const router = createBrowserRouter([
     path: "/break-overlay",
     element: <BreakOverlay />,
   },
+  {
+    path: "/focus-overlay",
+    element: <FocusOverlay />,
+  },
 ]);
 
 export default router;
+
+export const mainRoute: RouteConfig[] = [
+  {
+    path: "/",
+    title: "番茄钟",
+  },
+];
