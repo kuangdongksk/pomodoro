@@ -4,7 +4,7 @@ import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
 import ReactDOM from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
-import { ThemeProvider } from "./pages/Setting/components/theme";
+import { ThemeProvider } from "./pages/Settings/components/theme";
 import router from "./routes";
 import api from "./services/api";
 import { serviceOptions } from "./services/index.defs";

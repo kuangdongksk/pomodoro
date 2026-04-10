@@ -1,4 +1,12 @@
 import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardFooter,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   BreakTimeA,
@@ -19,9 +27,9 @@ import { useInterval } from "ahooks";
 import dayjs from "dayjs";
 import duration from "dayjs/plugin/duration";
 import { useAtom, useSetAtom } from "jotai";
-import LiquidGlass from "liquid-glass-react";
 import { Coffee, Minus, Play, Plus, SkipForward } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import "./styles.css";
 
 dayjs.extend(duration);
 
@@ -45,7 +53,6 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
 
   const [remainingTime, setRemainingTime] = useState(breakTime * 60);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
 
   // 获取当前应该播放的视频
   const getCurrentVideo = useCallback(() => {
@@ -167,10 +174,7 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
   };
 
   return (
-    <div
-      ref={containerRef}
-      className="relative w-full h-screen overflow-hidden "
-    >
+    <div className="relative w-full h-screen overflow-hidden">
       {/* 背景 - 视频或森林视频 */}
       <div className="absolute inset-0 z-0">
         <video
@@ -186,42 +190,30 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
         <div className="absolute inset-0 bg-black/40" />
       </div>
 
-      {/* 主内容区域 - 使用 LiquidGlass 组件 */}
+      {/* 主内容区域 - 使用 shadcn Card 组件 */}
       <div className="absolute inset-0 z-10 flex items-center justify-center p-6">
-        <div className=" w-2/3 md:w-1/2 lg:w-1/3" style={{ translate: "50%" }}>
-          <LiquidGlass
-            displacementScale={64}
-            blurAmount={0.08}
-            saturation={130}
-            aberrationIntensity={2}
-            elasticity={0.35}
-            cornerRadius={48}
-            padding="2rem"
-            className="w-full max-w-lg"
-            mouseContainer={containerRef}
-          >
-            <div className="flex flex-col items-center">
-              {/* 休息图标 */}
-              <div className="flex justify-center mb-6">
-                <div className="relative">
-                  {/* 外圈光晕 */}
-                  <div className="absolute inset-0 bg-white/30 rounded-full blur-xl" />
-                  <div className="relative w-20 h-20 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border border-white/30">
-                    <Coffee className="w-10 h-10 text-white drop-shadow-lg" />
-                  </div>
+        <div className="break-glass w-full max-w-lg">
+          <Card className="break-glass-card">
+            {/* 休息图标 - 放在 CardHeader 中 */}
+            <CardHeader className="flex flex-col items-center pb-4">
+              <div className="crystal-icon-wrapper mb-6">
+                <div className="crystal-icon-glow" />
+                <div className="crystal-icon-bg w-20 h-20 flex items-center justify-center">
+                  <Coffee className="w-10 h-10 text-white drop-shadow-lg" />
                 </div>
               </div>
 
-              {/* 标题 */}
-              <div className="text-center mb-8">
-                <h2 className="text-3xl font-bold text-white tracking-tight mb-2 drop-shadow-lg">
-                  {breakMessage.title}
-                </h2>
-                <p className="text-white/80 text-sm drop-shadow-md">
-                  {breakMessage.subtitle}
-                </p>
-              </div>
+              <CardTitle className="text-3xl text-white tracking-tight drop-shadow-lg">
+                {breakMessage.title}
+              </CardTitle>
 
+              <CardDescription className="text-white/80 text-sm drop-shadow-md">
+                {breakMessage.subtitle}
+              </CardDescription>
+            </CardHeader>
+
+            {/* 计时器和配置区域 */}
+            <CardContent className="flex flex-col items-center">
               {/* 大号计时器 */}
               <div className="text-center mb-8">
                 <div className="inline-flex items-baseline text-8xl md:text-9xl font-bold text-white tracking-tighter drop-shadow-xl font-mono">
@@ -229,19 +221,19 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
                 </div>
 
                 {/* 进度条 */}
-                <div className="mt-6 relative h-1.5 bg-white/20 rounded-full overflow-hidden backdrop-blur-sm">
+                <div className="mt-6 crystal-progress-track h-1.5">
                   <div
-                    className="absolute left-0 top-0 h-full bg-white/80 rounded-full transition-all duration-1000 ease-linear backdrop-blur-sm"
+                    className="crystal-progress-fill h-full rounded-full transition-all duration-1000 ease-linear"
                     style={{ width: `${progress}%` }}
                   />
                 </div>
               </div>
 
               {/* 配置区域 */}
-              <div className="grid grid-cols-2 gap-4 mb-8 w-full max-w-xs">
+              <div className="grid grid-cols-2 gap-4 w-full max-w-xs">
                 {/* 休息分钟数 */}
-                <div className="space-y-2">
-                  <label className="text-xs text-white/70 uppercase tracking-wider text-center block">
+                <div className="flex flex-col gap-2">
+                  <label className="text-xs text-white/70 uppercase tracking-wider text-center">
                     休息分钟
                   </label>
                   <div className="flex items-center justify-center gap-2">
@@ -249,11 +241,11 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
                       variant="ghost"
                       size="icon"
                       onClick={() => adjustBreakTime(-1)}
-                      className="h-9 w-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 backdrop-blur-sm"
+                      className="crystal-button h-9 w-9 rounded-full"
                     >
                       <Minus className="w-4 h-4 text-white" />
                     </Button>
-                    <div className="w-16 h-11 bg-white/15 backdrop-blur-sm rounded-2xl flex items-center justify-center border border-white/20">
+                    <div className="crystal-input-wrapper w-16 h-11 flex items-center justify-center">
                       <Input
                         type="number"
                         min={1}
@@ -279,7 +271,7 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
                       variant="ghost"
                       size="icon"
                       onClick={() => adjustBreakTime(1)}
-                      className="h-9 w-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 backdrop-blur-sm"
+                      className="crystal-button h-9 w-9 rounded-full"
                     >
                       <Plus className="w-4 h-4 text-white" />
                     </Button>
@@ -287,8 +279,8 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
                 </div>
 
                 {/* 循环次数 */}
-                <div className="space-y-2">
-                  <label className="text-xs text-white/70 uppercase tracking-wider text-center block">
+                <div className="flex flex-col gap-2">
+                  <label className="text-xs text-white/70 uppercase tracking-wider text-center">
                     循环次数
                   </label>
                   <div className="flex items-center justify-center gap-2">
@@ -296,11 +288,11 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
                       variant="ghost"
                       size="icon"
                       disabled
-                      className="h-9 w-9 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm opacity-50"
+                      className="crystal-button h-9 w-9 rounded-full opacity-50"
                     >
                       <Minus className="w-4 h-4 text-white/50" />
                     </Button>
-                    <div className="w-16 h-11 bg-white/15 backdrop-blur-sm rounded-2xl flex items-center justify-center border border-white/20">
+                    <div className="crystal-input-wrapper w-16 h-11 flex items-center justify-center">
                       <span className="text-lg font-semibold text-white">
                         {loopTimes}
                       </span>
@@ -309,40 +301,39 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
                       variant="ghost"
                       size="icon"
                       disabled
-                      className="h-9 w-9 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm opacity-50"
+                      className="crystal-button h-9 w-9 rounded-full opacity-50"
                     >
                       <Plus className="w-4 h-4 text-white/50" />
                     </Button>
                   </div>
                 </div>
               </div>
+            </CardContent>
 
-              {/* 操作按钮 */}
+            {/* 操作按钮和底部提示 */}
+            <CardFooter className="flex flex-col items-center gap-3 pt-2">
               <div className="flex flex-col sm:flex-row gap-3 w-full max-w-xs">
                 <Button
                   onClick={postponeBreak}
-                  className="flex-1 h-12 font-medium bg-white/20 hover:bg-white/30 border border-white/30 backdrop-blur-sm text-white rounded-2xl"
+                  className="crystal-button flex-1 h-12 font-medium rounded-2xl"
                 >
                   <Play className="w-4 h-4 mr-2" />
                   稍后继续
                 </Button>
                 <Button
                   onClick={endBreak}
-                  className="flex-1 h-12 font-semibold bg-white/25 hover:bg-white/35 border border-white/30 backdrop-blur-sm text-white rounded-2xl"
+                  className="crystal-button flex-1 h-12 font-semibold rounded-2xl"
                 >
                   <SkipForward className="w-4 h-4 mr-2" />
                   继续专注
                 </Button>
               </div>
 
-              {/* 底部提示 */}
-              <div className="mt-6 text-center">
-                <p className="text-xs text-white/60 drop-shadow-md">
-                  {breakMessage.tip}
-                </p>
-              </div>
-            </div>
-          </LiquidGlass>
+              <p className="text-xs text-white/60 drop-shadow-md">
+                {breakMessage.tip}
+              </p>
+            </CardFooter>
+          </Card>
         </div>
       </div>
     </div>
