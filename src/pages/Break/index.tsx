@@ -202,24 +202,19 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
             </section>
           </CardContent>
 
+          <CardFooter className=" justify-around">
+            <Button onClick={postponeBreak}>
+              <Play className="w-4 h-4 mr-2" />
+              稍后继续
+            </Button>
+            <Button onClick={endBreak}>
+              <SkipForward className="w-4 h-4 mr-2" />
+              继续专注
+            </Button>
+          </CardFooter>
+
           <CardFooter>
-            <div className="w-full text-center">
-              <div className="w-full flex">
-                <div className="flex-1">
-                  <Button onClick={postponeBreak}>
-                    <Play className="w-4 h-4 mr-2" />
-                    稍后继续
-                  </Button>
-                </div>
-                <div className="flex-1">
-                  <Button onClick={endBreak}>
-                    <SkipForward className="w-4 h-4 mr-2" />
-                    继续专注
-                  </Button>
-                </div>
-              </div>
-              <div className="w-full">{breakMessage.tip}</div>
-            </div>
+            <div className="w-full">{breakMessage.tip}</div>
           </CardFooter>
         </Card>
       </VideoBackground>
