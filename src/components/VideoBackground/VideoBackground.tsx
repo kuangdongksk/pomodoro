@@ -3,6 +3,7 @@ import { useAtomValue } from "jotai";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 interface VideoBackgroundProps {
+  children?: React.ReactNode;
   /** 默认视频路径（当没有视频列表时使用） */
   defaultVideo?: string;
   /** 遮罩层透明度（0-1），默认 0.4 */
@@ -14,6 +15,7 @@ interface VideoBackgroundProps {
 }
 
 const VideoBackground = ({
+  children,
   defaultVideo = "/forest-bg.mp4",
   overlayOpacity = 0.4,
   fullscreen = true,
@@ -61,9 +63,11 @@ const VideoBackground = ({
       />
       {/* 视频上的遮罩 */}
       <div
-        className="absolute inset-0 bg-black"
+        className="absolute inset-0 bg-black w-full h-full flex items-center justify-center"
         style={{ opacity: overlayOpacity }}
-      />
+      >
+        {children}
+      </div>
     </div>
   );
 };

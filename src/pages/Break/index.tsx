@@ -150,70 +150,79 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
 
   return (
     <>
-      <VideoBackground overlayOpacity={0.4} />
-      <Card>
-        <CardHeader>
-          <Coffee className="w-10 h-10 text-white drop-shadow-lg" />
-          <CardTitle>{breakMessage.title}</CardTitle>
-          <CardDescription>{breakMessage.subtitle}</CardDescription>
-        </CardHeader>
+      <VideoBackground overlayOpacity={0.4}>
+        <Card className=" w-1/3 text-center">
+          <CardHeader>
+            <Coffee className="w-10 h-10 text-white drop-shadow-lg" />
+            <CardTitle>{breakMessage.title}</CardTitle>
+            <CardDescription>{breakMessage.subtitle}</CardDescription>
+          </CardHeader>
 
-        <CardContent>
-          <section>{formatTime(remainingTime)}</section>
-          <section style={{ width: `${progress}%` }} />
-          <section>
-            <label>休息分钟</label>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => adjustBreakTime(-1)}
-            >
-              <Minus className="w-4 h-4 text-white" />
-            </Button>
-            <Input
-              type="number"
-              min={1}
-              max={60}
-              value={breakTime}
-              onChange={(e) => {
-                const val = parseInt(e.target.value) || 1;
-                const clamped = Math.max(1, Math.min(60, val));
-                setBreakTime(clamped);
-                setRemainingTime(clamped * 60);
-              }}
-            />
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => adjustBreakTime(1)}
-            >
-              <Plus className="w-4 h-4 text-white" />
-            </Button>
-          </section>
-          <section>
-            <label>循环次数</label>
-            <Button variant="ghost" size="icon" disabled>
-              <Minus className="w-4 h-4 text-white/50" />
-            </Button>
-            <span>{loopTimes}</span>
-            <Button variant="ghost" size="icon" disabled>
-              <Plus className="w-4 h-4 text-white/50" />
-            </Button>
-          </section>
-        </CardContent>
+          <CardContent>
+            <section>{formatTime(remainingTime)}</section>
+            <section style={{ width: `${progress}%` }} />
+            <section>
+              <label>休息分钟</label>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => adjustBreakTime(-1)}
+              >
+                <Minus className="w-4 h-4 text-white" />
+              </Button>
+              <Input
+                type="number"
+                min={1}
+                max={60}
+                value={breakTime}
+                onChange={(e) => {
+                  const val = parseInt(e.target.value) || 1;
+                  const clamped = Math.max(1, Math.min(60, val));
+                  setBreakTime(clamped);
+                  setRemainingTime(clamped * 60);
+                }}
+              />
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => adjustBreakTime(1)}
+              >
+                <Plus className="w-4 h-4 text-white" />
+              </Button>
+            </section>
+            <section>
+              <label>循环次数</label>
+              <Button variant="ghost" size="icon" disabled>
+                <Minus className="w-4 h-4 text-white/50" />
+              </Button>
+              <span>{loopTimes}</span>
+              <Button variant="ghost" size="icon" disabled>
+                <Plus className="w-4 h-4 text-white/50" />
+              </Button>
+            </section>
+          </CardContent>
 
-        <CardFooter>
-          <Button onClick={postponeBreak}>
-            <Play className="w-4 h-4 mr-2" />
-            稍后继续
-          </Button>
-          <Button onClick={endBreak}>
-            <SkipForward className="w-4 h-4 mr-2" />
-            继续专注
-          </Button>
-          <p>{breakMessage.tip}</p>
-        </CardFooter>
-      </Card>
+          <CardFooter>
+            <div className="w-full text-center">
+              <div className="w-full flex">
+                <div className="flex-1">
+                  <Button onClick={postponeBreak}>
+                    <Play className="w-4 h-4 mr-2" />
+                    稍后继续
+                  </Button>
+                </div>
+                <div className="flex-1">
+                  <Button onClick={endBreak}>
+                    <SkipForward className="w-4 h-4 mr-2" />
+                    继续专注
+                  </Button>
+                </div>
+              </div>
+              <div className="w-full">{breakMessage.tip}</div>
+            </div>
+          </CardFooter>
+        </Card>
+      </VideoBackground>
     </>
   );
 };
