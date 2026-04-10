@@ -3,7 +3,6 @@ import { useInterval } from "ahooks";
 import dayjs from "dayjs";
 import { useEffect, useImperativeHandle, useState } from "react";
 import { Card, CardContent, CardFooter } from "../ui/card";
-import "./timer.css";
 import { TimerProps } from "./types";
 
 // Timer-only custom props that should never pass to DOM elements

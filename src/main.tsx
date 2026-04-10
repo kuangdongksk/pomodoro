@@ -4,7 +4,6 @@ import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
 import ReactDOM from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
-import { ThemeProvider } from "./pages/Settings/components/theme";
 import router from "./routes";
 import api from "./services/api";
 import { serviceOptions } from "./services/index.defs";
@@ -15,12 +14,10 @@ serviceOptions.axios = api;
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
     <Provider>
-      <ThemeProvider>
-        <DndProvider backend={HTML5Backend}>
-          <Toaster position="top-center" />
-          <RouterProvider router={router} />
-        </DndProvider>
-      </ThemeProvider>
+      <DndProvider backend={HTML5Backend}>
+        <Toaster position="top-center" />
+        <RouterProvider router={router} />
+      </DndProvider>
     </Provider>
   </React.StrictMode>
 );

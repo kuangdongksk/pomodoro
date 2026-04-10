@@ -4,7 +4,6 @@ import { CurrentLoopA, FocusTimeA } from "@/store/pomodoroStore";
 import { useAtomValue } from "jotai";
 import { Timer } from "lucide-react";
 import { useCallback } from "react";
-import "./styles.css";
 
 export type TFocusStatus = "专注中" | "暂停中";
 

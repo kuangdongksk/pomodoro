@@ -30,7 +30,6 @@ import duration from "dayjs/plugin/duration";
 import { useAtom, useSetAtom } from "jotai";
 import { Coffee, Minus, Play, Plus, SkipForward } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import "./styles.css";
 
 dayjs.extend(duration);
 
@@ -160,10 +159,6 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
       <div className="absolute inset-0 z-10 flex items-center justify-center p-6">
         <div className="break-glass w-full max-w-lg">
           <Card className="break-glass-card">
-            {/* 水滴风格高光点 */}
-            <div className="highlight-point-1" />
-            <div className="highlight-point-2" />
-            <div className="highlight-point-3" />
 
             {/* 休息图标 - 放在 CardHeader 中 */}
             <CardHeader className="flex flex-col items-center pb-4">
