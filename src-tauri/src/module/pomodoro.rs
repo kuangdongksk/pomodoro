@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use tauri::{WebviewWindow, PhysicalPosition, PhysicalSize};
+use tauri::{Emitter, Manager, WebviewWindow, PhysicalPosition, PhysicalSize};
 
 /// 获取所有显示器信息
 #[derive(Debug, Serialize, Deserialize)]
@@ -194,7 +194,7 @@ pub fn pomodoro_show_break_overlay(
 
     // 通知前端显示休息界面
     if let Some(window) = app.get_webview_window("main") {
-        window.emit("show-break-overlay", break_duration).map_err(|e| e.to_string())?;
+        window.emit("show-break-overlay", break_duration).map_err(|e: tauri::Error| e.to_string())?;
     }
     Ok(())
 }
