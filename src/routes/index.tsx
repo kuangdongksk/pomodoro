@@ -20,6 +20,10 @@ const router = createBrowserRouter([
         path: "/",
         element: <Pomodoro />,
       },
+      {
+        path: "/settings",
+        element: <Settings />,
+      },
     ],
   },
   {
@@ -29,10 +33,6 @@ const router = createBrowserRouter([
   {
     path: "/focus-overlay",
     element: <FocusOverlay />,
-  },
-  {
-    path: "/settings",
-    element: <Settings />,
   },
 ]);
 

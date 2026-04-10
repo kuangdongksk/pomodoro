@@ -74,7 +74,7 @@ const Settings = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-muted/30 to-background p-6">
+    <div className="p-6">
       <div className="max-w-2xl mx-auto space-y-6">
         {/* 顶部导航 */}
         <div className="flex items-center gap-4 mb-6">

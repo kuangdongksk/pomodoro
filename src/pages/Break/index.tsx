@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { VideoBackground } from "@/components/VideoBackground";
 import {
   Card,
   CardHeader,
@@ -17,9 +18,6 @@ import {
 } from "@/store/pomodoroStore";
 import {
   BreakMessageA,
-  CurrentVideoIndexA,
-  VideoListA,
-  VideoPlayModeA,
 } from "@/store/settingsStore";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -28,7 +26,7 @@ import dayjs from "dayjs";
 import duration from "dayjs/plugin/duration";
 import { useAtom, useSetAtom } from "jotai";
 import { Coffee, Minus, Play, Plus, SkipForward } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import "./styles.css";
 
 dayjs.extend(duration);
@@ -46,37 +44,9 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
   const setPomodoroStatus = useSetAtom(PomodoroStatusA);
 
   // 设置相关
-  const [videoList] = useAtom(VideoListA);
-  const [videoPlayMode] = useAtom(VideoPlayModeA);
   const [breakMessage] = useAtom(BreakMessageA);
-  const [currentVideoIndex, setCurrentVideoIndex] = useAtom(CurrentVideoIndexA);
 
   const [remainingTime, setRemainingTime] = useState(breakTime * 60);
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  // 获取当前应该播放的视频
-  const getCurrentVideo = useCallback(() => {
-    if (videoList.length === 0) return null;
-
-    switch (videoPlayMode) {
-      case "random":
-        return videoList[Math.floor(Math.random() * videoList.length)];
-      case "sequential":
-        return videoList[currentVideoIndex % videoList.length];
-      case "loop":
-      default:
-        return videoList[0];
-    }
-  }, [videoList, videoPlayMode, currentVideoIndex]);
-
-  // 更新视频索引（顺序播放时）
-  useEffect(() => {
-    if (videoPlayMode === "sequential" && videoList.length > 0) {
-      setCurrentVideoIndex((prev) => (prev + 1) % videoList.length);
-    }
-  }, [videoPlayMode, videoList.length, setCurrentVideoIndex]);
-
-  const currentVideoSrc = getCurrentVideo();
 
   // 确保窗口置顶
   useEffect(() => {
@@ -175,25 +145,18 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
 
   return (
     <div className="relative w-full h-screen overflow-hidden">
-      {/* 背景 - 视频或森林视频 */}
-      <div className="absolute inset-0 z-0">
-        <video
-          ref={videoRef}
-          src={currentVideoSrc || "/forest-bg.mp4"}
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="w-full h-full object-cover"
-        />
-        {/* 视频上的遮罩 */}
-        <div className="absolute inset-0 bg-black/40" />
-      </div>
+      {/* 视频背景 */}
+      <VideoBackground overlayOpacity={0.4} />
 
-      {/* 主内容区域 - 使用 shadcn Card 组件 */}
+      {/* 主内容 */}
       <div className="absolute inset-0 z-10 flex items-center justify-center p-6">
         <div className="break-glass w-full max-w-lg">
           <Card className="break-glass-card">
+            {/* 水滴风格高光点 */}
+            <div className="highlight-point-1" />
+            <div className="highlight-point-2" />
+            <div className="highlight-point-3" />
+
             {/* 休息图标 - 放在 CardHeader 中 */}
             <CardHeader className="flex flex-col items-center pb-4">
               <div className="crystal-icon-wrapper mb-6">
