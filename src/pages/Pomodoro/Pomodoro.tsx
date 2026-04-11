@@ -3,12 +3,7 @@ import { ITimerRef, TimerStatus } from "@/components/Timer/types";
 import { NumberAdjuster } from "@/components/NumberAdjuster";
 import { MonitorSelector } from "@/components/MonitorSelector";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
   BreakTimeA,
   CurrentLoopA,
@@ -30,10 +25,11 @@ import { useCallback, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
-// 检测是否在 Tauri 环境中运行
-const isTauri = () => typeof window !== "undefined" && window.__TAURI__;
-
 export type TPomodoroStatus = "准备就绪" | "专注中" | "暂停中" | "休息中";
+
+// const invoke = window.__TAURI__.core.invoke;
+invoke<MonitorListResult>("get_monitors");
+console.log(`🚀 ~ invoke<MonitorListResult>("get_monitors"):`, invoke<MonitorListResult>("get_monitors"))
 
 const Pomodoro = () => {
   const navigate = useNavigate();
@@ -60,30 +56,48 @@ const Pomodoro = () => {
   const timerRef = useRef<ITimerRef | null>(null);
   const preStateRef = useRef(pomodoroStatus);
 
-  // 加载显示器列表
-  const loadMonitors = useCallback(async () => {
-    if (!isTauri()) return;
-    try {
-      const result = await invoke<MonitorListResult>("get_monitors");
-      setMonitors(result);
-      if (!selectedMonitor && result.primary_monitor) {
-        setSelectedMonitor(result.primary_monitor);
-      }
-    } catch (error) {
-      console.error("加载显示器失败:", error);
-    }
-  }, [setMonitors, setSelectedMonitor, selectedMonitor]);
+  // 刷新显示器列表
+  const refreshMonitors = useCallback(async () => {
+    console.log("refreshMonitors 被调用");
 
-  useEffect(() => {
-    loadMonitors();
-  }, [loadMonitors]);
+    // 检查是否在 Tauri 环境中
+    // if (!window.__TAURI__) {
+    //   toast.info("当前环境不支持显示器管理");
+    //   return;
+    // }
+
+    try {
+      console.log("开始获取显示器列表...");
+
+      // 使用 Rust 后端获取所有显示器
+      const result = await invoke<MonitorListResult>("get_monitors");
+
+      console.log("refreshMonitors: 从 Rust 获取到的显示器列表:", result);
+
+      if (result.monitors.length === 0) {
+        toast.error("未找到任何显示器");
+        return;
+      }
+
+      setMonitors(result);
+      toast.success(`显示器列表已刷新，共 ${result.monitors.length} 个显示器`);
+    } catch (error) {
+      console.error("刷新显示器失败:", error);
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
+      console.error("刷新显示器失败详情:", errorMessage);
+      toast.error(`刷新显示器失败: ${errorMessage}`);
+    }
+  }, [setMonitors]);
 
   // 确保计时器页面不置顶
   useEffect(() => {
-    if (!isTauri()) return;
+    if (!window.__TAURI__) return;
     const disableAlwaysOnTop = async () => {
       try {
-        await invoke("set_always_on_top", { alwaysOnTop: false });
+        const { getCurrentWindow } = await import("@tauri-apps/api/window");
+        const window = getCurrentWindow();
+        await window.setAlwaysOnTop(false);
       } catch (error) {
         console.error("关闭置顶失败:", error);
       }
@@ -95,12 +109,16 @@ const Pomodoro = () => {
   const handleMonitorChange = useCallback(
     async (monitorName: string) => {
       setSelectedMonitor(monitorName);
-      if (!isTauri()) return;
+      if (!window.__TAURI__) return;
+
       try {
-        await invoke("center_window_on_monitor", {
-          monitorName,
-          window: null,
-        });
+        // 使用 Tauri API 获取窗口并居中
+        const { getCurrentWindow } = await import("@tauri-apps/api/window");
+        const window = getCurrentWindow();
+
+        // 先居中窗口
+        await window.center();
+
         toast.success("已切换到目标显示器");
       } catch (error) {
         console.error("切换显示器失败:", error);
@@ -139,19 +157,86 @@ const Pomodoro = () => {
 
   // 显示休息提醒
   const showBreakOverlay = async () => {
-    if (isTauri()) {
+    if (window.__TAURI__) {
       try {
-        await invoke("show_notification", {
-          title: "专注时间结束",
-          body: `已完成一个番茄钟，开始休息 ${breakTime} 分钟吧！`,
-        });
+        // 使用 Tauri 通知插件
+        const { isPermissionGranted, requestPermission } =
+          await import("@tauri-apps/plugin-notification");
+        let permission = await isPermissionGranted();
+        if (!permission) {
+          const result = await requestPermission();
+          permission = result === "granted";
+        }
+        if (permission) {
+          const { sendNotification } =
+            await import("@tauri-apps/plugin-notification");
+          sendNotification({
+            title: "专注时间结束",
+            body: `已完成一个番茄钟，开始休息 ${breakTime} 分钟吧！`,
+          });
+        }
       } catch (error) {
         console.error("显示通知失败:", error);
       }
+
       try {
+        // 动态导入 WebviewWindow
+        const { WebviewWindow } = await import("@tauri-apps/api/webviewWindow");
+
+        // 获取或创建休息窗口
+        const breakWindow = await WebviewWindow.getByLabel("break_overlay");
+
+        if (breakWindow) {
+          // 窗口已存在，显示并聚焦
+          await breakWindow.show();
+          await breakWindow.setFocus();
+        } else {
+          // 创建新的休息窗口
+          const newWindow = new WebviewWindow("break_overlay", {
+            url: "/break",
+            width: 600,
+            height: 500,
+            resizable: false,
+            decorations: false,
+            alwaysOnTop: true,
+            skipTaskbar: true,
+            center: true,
+          });
+
+          // 等待窗口创建完成
+          await new Promise((resolve) => setTimeout(resolve, 200));
+
+          // 显示窗口
+          await newWindow.show();
+          await newWindow.setFocus();
+        }
+
+        // 发送休息时间数据
         await emit("showBreakOverlay", { breakTime });
+
+        // 如果用户选择了特定显示器，移动窗口到该显示器
+        if (selectedMonitor) {
+          try {
+            // 简单地居中窗口
+            const { getCurrentWindow } = await import("@tauri-apps/api/window");
+            const window = getCurrentWindow();
+            await window.center();
+          } catch (error) {
+            console.error("移动窗口到显示器失败:", error);
+          }
+        }
+
+        // 确保窗口置顶
+        try {
+          const { getCurrentWindow } = await import("@tauri-apps/api/window");
+          const window = getCurrentWindow();
+          await window.setAlwaysOnTop(true);
+        } catch (error) {
+          console.error("设置置顶失败:", error);
+        }
       } catch (error) {
-        console.error("发送事件失败:", error);
+        console.error("打开休息窗口失败:", error);
+        toast.error("打开休息窗口失败");
       }
     }
   };
@@ -226,11 +311,11 @@ const Pomodoro = () => {
   const getProgressColor = () => {
     switch (pomodoroStatus) {
       case "专注中":
-        return "text-rose-500 dark:text-rose-400";
+        return "text-fuchsia-400/80 dark:text-fuchsia-300/75";
       case "休息中":
-        return "text-emerald-500 dark:text-emerald-400";
+        return "text-cyan-400/80 dark:text-cyan-300/75";
       default:
-        return "text-sky-500 dark:text-sky-400";
+        return "text-violet-400/80 dark:text-violet-300/75";
     }
   };
 
@@ -256,6 +341,7 @@ const Pomodoro = () => {
       <CardHeader>
         <div className="relative z-[5] flex items-center justify-between">
           <div className="text-2xl">专注</div>
+          <span>提示：休息时会自动置顶显示</span>
           <Button className="flex" onClick={() => navigate("/settings")}>
             <Settings className="w-4 h-4 mr-1" />
             设置
@@ -300,55 +386,31 @@ const Pomodoro = () => {
               monitors={monitors}
               selectedMonitor={selectedMonitor}
               onMonitorChange={handleMonitorChange}
-              onRefresh={loadMonitors}
+              onRefresh={refreshMonitors}
               disabled={isConfigDisabled}
+              refreshDisabled={false}
             />
           </CardContent>
         </Card>
 
         {/* 右侧：计时器 */}
-        <Card className="flex-1">
-          <CardContent>
-            <Timer
-              status={mapPomodoroStatusToTimerStatus(pomodoroStatus)}
-              initialTime={getCurrentPhaseTime()}
-              progressColor={getProgressColor()}
-              label={pomodoroStatus}
-              subLabel={
-                pomodoroStatus !== "准备就绪"
-                  ? `第 ${currentLoop} / ${loopTimes} 轮`
-                  : undefined
-              }
-              timerRef={timerRef}
-              onStatusChange={handleStatusChange}
-              onComplete={onComplete}
-              onReset={resetTimer}
-              className="mb-6"
-            />
-
-            {/* 状态信息 */}
-            <div className="text-center space-y-1">
-              {pomodoroStatus === "专注中" && (
-                <p className="text-red-500 dark:text-red-400">
-                  * 专注中 - 请远离手机！
-                </p>
-              )}
-              {pomodoroStatus === "休息中" && (
-                <p className="text-green-500 dark:text-green-400">
-                  * 休息中 - 站起来动一动！
-                </p>
-              )}
-              {pomodoroStatus === "暂停中" && (
-                <p className="text-yellow-500 dark:text-yellow-400">* 已暂停</p>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+        <Timer
+          className="flex-1"
+          status={mapPomodoroStatusToTimerStatus(pomodoroStatus)}
+          initialTime={getCurrentPhaseTime()}
+          progressColor={getProgressColor()}
+          label={pomodoroStatus}
+          subLabel={
+            pomodoroStatus !== "准备就绪"
+              ? `第 ${currentLoop} / ${loopTimes} 轮`
+              : undefined
+          }
+          timerRef={timerRef}
+          onStatusChange={handleStatusChange}
+          onComplete={onComplete}
+          onReset={resetTimer}
+        />
       </CardContent>
-
-      <CardFooter>
-        <div>* 提示：休息时会自动置顶显示</div>
-      </CardFooter>
     </Card>
   );
 };

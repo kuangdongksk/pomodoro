@@ -15,12 +15,12 @@
   --secondary-foreground: rgb(225, 225, 225);
   --muted: rgba(255, 255, 255, 0);
   --muted-foreground: rgb(200, 200, 200);
-  --accent: rgb(255, 255, 255);
-  --accent-foreground: rgb(51, 51, 51);
+  --accent: rgba(255, 255, 255, 0.5);
+  --accent-foreground: rgba(0, 0, 0, 0.75);
   --destructive: rgb(255, 166, 166);
   --destructive-foreground: rgb(255, 255, 255);
   --border: rgba(255, 255, 255, 0.25);
-  --input: rgb(255, 255, 255);
+  --input: rgba(150, 150, 150, 0.2);
   --ring: rgb(96, 96, 96);
   --chart-1: rgb(96, 96, 96);
   --chart-2: rgb(71, 102, 102);

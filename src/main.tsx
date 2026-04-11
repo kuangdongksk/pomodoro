@@ -3,6 +3,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
 import { Toaster } from "./components/ui/sonner";
+import { AppInitializer } from "./components/AppInitializer";
 import "./glass.less";
 import "./index.css";
 import router from "./routes";
@@ -15,6 +16,7 @@ serviceOptions.axios = api;
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
     <Provider>
+      <AppInitializer />
       <Toaster position="top-center" />
       <VideoBackground
         overlayOpacity={0.35}

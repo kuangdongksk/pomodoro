@@ -2,7 +2,7 @@
   "identifier": "BreakOverlay",
   "description": "休息窗口的权限",
   "windows": ["break_overlay"],
-  "webview": ["break_overlay"],
+  "webviews": ["break_overlay"],
   "remote": {
     "urls": ["http://localhost:1500/"]
   },

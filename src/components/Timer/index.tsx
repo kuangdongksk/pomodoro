@@ -1,8 +1,9 @@
-import { Button } from "@/components/ui/button";
 import { useInterval } from "ahooks";
 import dayjs from "dayjs";
 import { useEffect, useImperativeHandle, useState } from "react";
+import { Button } from "../ui/button";
 import { Card, CardContent, CardFooter } from "../ui/card";
+import { ProgressRing } from "./components/ProgressRing";
 import { TimerProps } from "./types";
 
 // Timer-only custom props that should never pass to DOM elements
@@ -100,36 +101,15 @@ const Timer = (props: TimerProps) => {
     <Card className={`timer-card ${className}`} {...domProps}>
       <CardContent className="flex flex-col items-center">
         <div className="relative w-72 h-72 mb-8">
-          {/* 背景圆环 */}
-          <svg
-            className="w-full h-full timer-progress-ring"
-            viewBox="0 0 100 100"
-          >
-            <circle
-              className={`${backgroundColor} timer-progress-bg stroke-current`}
-              strokeWidth="5"
-              cx="50"
-              cy="50"
-              r={radius}
-              fill="transparent"
-            ></circle>
-
-            {/* 进度圆环 */}
-            <circle
-              className={`${progressColor} timer-progress-fill stroke-current transition-all duration-1000 ease-linear`}
-              strokeWidth="5"
-              strokeLinecap="round"
-              cx="50"
-              cy="50"
-              r={radius}
-              fill="transparent"
-              strokeDasharray={circumference}
-              strokeDashoffset={
-                circumference - (circumference * calculateProgress()) / 100
-              }
-              transform="rotate(-90 50 50)"
-            ></circle>
-          </svg>
+          <ProgressRing
+            radius={radius}
+            circumference={circumference}
+            backgroundColor={backgroundColor}
+            progressColor={progressColor}
+            progress={calculateProgress()}
+            strokeWidth={5}
+            enableGlassEffect={true}
+          />
 
           {/* 中间的时间显示 */}
           <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -180,4 +160,4 @@ const Timer = (props: TimerProps) => {
   );
 };
 
-export default Timer;
+export { Timer };

@@ -11,7 +11,13 @@
   },
   "app": {
     "security": {
-      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-eval'; connect-src 'self'"
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-eval'; connect-src 'self'",
+      "capabilities": [
+        "desktop-capability",
+        "default",
+        "main-permissions",
+        "BreakOverlay"
+      ]
     },
     "windows": [
       {
@@ -24,6 +30,22 @@
         "resizable": true,
         "fullscreen": false,
         "center": true
+      },
+      {
+        "label": "break_overlay",
+        "title": "休息时间",
+        "url": "/break",
+        "width": 600,
+        "height": 500,
+        "minWidth": 500,
+        "minHeight": 400,
+        "resizable": false,
+        "fullscreen": false,
+        "center": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "decorations": false,
+        "visible": false
       }
     ]
   },
