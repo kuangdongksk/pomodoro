@@ -147,10 +147,65 @@ const Pomodoro = () => {
       } catch (error) {
         console.error("显示通知失败:", error);
       }
+
       try {
+        // 动态导入 WebviewWindow
+        const { WebviewWindow } = await import("@tauri-apps/api/webviewWindow");
+
+        // 获取或创建休息窗口
+        const breakWindow = await WebviewWindow.getByLabel("break_overlay");
+
+        if (breakWindow) {
+          // 窗口已存在，显示并聚焦
+          await breakWindow.show();
+          await breakWindow.setFocus();
+        } else {
+          // 创建新的休息窗口
+          const newWindow = new WebviewWindow("break_overlay", {
+            url: "/break",
+            width: 600,
+            height: 500,
+            resizable: false,
+            decorations: false,
+            alwaysOnTop: true,
+            skipTaskbar: true,
+            center: true,
+          });
+
+          // 等待窗口创建完成
+          await new Promise((resolve) => setTimeout(resolve, 200));
+
+          // 显示窗口
+          await newWindow.show();
+          await newWindow.setFocus();
+        }
+
+        // 发送休息时间数据
         await emit("showBreakOverlay", { breakTime });
+
+        // 如果用户选择了特定显示器，移动窗口到该显示器
+        if (selectedMonitor) {
+          try {
+            await invoke("center_window_on_monitor", {
+              monitorName: selectedMonitor,
+              window: null,
+            });
+          } catch (error) {
+            console.error("移动窗口到显示器失败:", error);
+          }
+        }
+
+        // 确保窗口置顶
+        try {
+          await invoke("set_always_on_top", {
+            alwaysOnTop: true,
+          });
+        } catch (error) {
+          console.error("设置置顶失败:", error);
+        }
       } catch (error) {
-        console.error("发送事件失败:", error);
+        console.error("打开休息窗口失败:", error);
+        toast.error("打开休息窗口失败");
       }
     }
   };

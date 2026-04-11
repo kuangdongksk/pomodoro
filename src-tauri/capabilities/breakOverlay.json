@@ -2,13 +2,18 @@
   "identifier": "BreakOverlay",
   "description": "休息窗口的权限",
   "windows": ["break_overlay"],
-  "webview": ["break_overlay"],
+  "webviews": ["break_overlay"],
   "remote": {
     "urls": ["http://localhost:1500/"]
   },
   "local": true,
   "permissions": [
     "core:default",
+    "core:window:allow-set-always-on-top",
+    "core:window:allow-center",
+    "core:window:allow-close",
+    "core:window:allow-set-focus",
+    "core:window:allow-show",
     "opener:default",
     "notification:default",
     "sql:default",

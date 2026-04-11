@@ -2,13 +2,17 @@
   "identifier": "main-permissions",
   "description": "主窗口的权限",
   "windows": ["main"],
-  "webview": ["main"],
+  "webviews": ["main"],
   "remote": {
     "urls": ["http://localhost:1500/"]
   },
   "local": true,
   "permissions": [
     "core:default",
+    "core:event:allow-emit",
+    "core:event:allow-listen",
+    "core:window:allow-create",
+    "core:window:allow-get-webview-window",
     "opener:default",
     "fs:default",
     "fs:allow-appconfig-read-recursive",

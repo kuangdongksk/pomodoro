@@ -17,7 +17,6 @@ import {
   PomodoroStatusA,
 } from "@/store/pomodoroStore";
 import { BreakMessageA } from "@/store/settingsStore";
-import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { useInterval } from "ahooks";
 import dayjs from "dayjs";
@@ -53,7 +52,19 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
     if (!isTauri()) return;
     const setAlwaysOnTop = async () => {
       try {
-        await invoke("set_always_on_top", { alwaysOnTop: true });
+        // 获取当前窗口（break_overlay 窗口）
+        const { getCurrentWindow } = await import("@tauri-apps/api/window");
+        const window = getCurrentWindow();
+
+        // 设置窗口置顶
+        await window.setAlwaysOnTop(true);
+
+        // 显示窗口并聚焦
+        await window.show();
+        await window.setFocus();
+
+        // 确保窗口在最前面
+        await window.setIgnoreCursorEvents(false);
       } catch (error) {
         console.error("设置置顶失败:", error);
       }
@@ -105,12 +116,17 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
     setCurrentLoop((prev) => prev + 1);
     if (isTauri()) {
       try {
-        await invoke("set_always_on_top", { alwaysOnTop: false });
+        const { getCurrentWindow } = await import("@tauri-apps/api/window");
+        const window = getCurrentWindow();
+
+        // 关闭置顶
+        await window.setAlwaysOnTop(false);
+
+        // 关闭窗口
+        await window.close();
       } catch (error) {
-        console.error("关闭置顶失败:", error);
+        console.error("关闭窗口失败:", error);
       }
-      const { getCurrentWindow } = await import("@tauri-apps/api/window");
-      await getCurrentWindow().close();
     }
   };
 
@@ -120,12 +136,17 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
     setCurrentTimeLeft(5);
     if (isTauri()) {
       try {
-        await invoke("set_always_on_top", { alwaysOnTop: false });
+        const { getCurrentWindow } = await import("@tauri-apps/api/window");
+        const window = getCurrentWindow();
+
+        // 关闭置顶
+        await window.setAlwaysOnTop(false);
+
+        // 关闭窗口
+        await window.close();
       } catch (error) {
-        console.error("关闭置顶失败:", error);
+        console.error("关闭窗口失败:", error);
       }
-      const { getCurrentWindow } = await import("@tauri-apps/api/window");
-      await getCurrentWindow().close();
     }
   };
 
