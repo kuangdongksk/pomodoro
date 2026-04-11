@@ -22,6 +22,7 @@ interface MonitorSelectorProps {
   onMonitorChange: (monitorName: string) => void;
   onRefresh: () => void;
   disabled?: boolean;
+  refreshDisabled?: boolean;
 }
 
 export const MonitorSelector = ({
@@ -30,6 +31,7 @@ export const MonitorSelector = ({
   onMonitorChange,
   onRefresh,
   disabled = false,
+  refreshDisabled = false,
 }: MonitorSelectorProps) => {
   return (
     <FieldGroup>
@@ -67,7 +69,7 @@ export const MonitorSelector = ({
         variant="outline"
         size="sm"
         onClick={onRefresh}
-        disabled={disabled}
+        disabled={refreshDisabled}
         className="w-full"
       >
         <RotateCw data-icon="inline-start" />

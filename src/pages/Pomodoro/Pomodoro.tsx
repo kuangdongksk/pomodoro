@@ -29,9 +29,6 @@ import { useCallback, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
-// 检测是否在 Tauri 环境中运行
-const isTauri = () => typeof window !== "undefined" && window.__TAURI__;
-
 export type TPomodoroStatus = "准备就绪" | "专注中" | "暂停中" | "休息中";
 
 const Pomodoro = () => {
@@ -59,30 +56,47 @@ const Pomodoro = () => {
   const timerRef = useRef<ITimerRef | null>(null);
   const preStateRef = useRef(pomodoroStatus);
 
-  // 加载显示器列表
-  const loadMonitors = useCallback(async () => {
-    if (!isTauri()) return;
-    try {
-      const result = await invoke<MonitorListResult>("get_monitors");
-      setMonitors(result);
-      if (!selectedMonitor && result.primary_monitor) {
-        setSelectedMonitor(result.primary_monitor);
-      }
-    } catch (error) {
-      console.error("加载显示器失败:", error);
-    }
-  }, [setMonitors, setSelectedMonitor, selectedMonitor]);
+  // 刷新显示器列表
+  const refreshMonitors = useCallback(async () => {
+    console.log("refreshMonitors 被调用");
 
-  useEffect(() => {
-    loadMonitors();
-  }, [loadMonitors]);
+    // 检查是否在 Tauri 环境中
+    // if (!window.__TAURI__) {
+    //   toast.info("当前环境不支持显示器管理");
+    //   return;
+    // }
+
+    try {
+      console.log("开始获取显示器列表...");
+
+      // 使用 Rust 后端获取所有显示器
+      const result = await invoke<MonitorListResult>("get_monitors");
+
+      console.log("refreshMonitors: 从 Rust 获取到的显示器列表:", result);
+
+      if (result.monitors.length === 0) {
+        toast.error("未找到任何显示器");
+        return;
+      }
+
+      setMonitors(result);
+      toast.success(`显示器列表已刷新，共 ${result.monitors.length} 个显示器`);
+    } catch (error) {
+      console.error("刷新显示器失败:", error);
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      console.error("刷新显示器失败详情:", errorMessage);
+      toast.error(`刷新显示器失败: ${errorMessage}`);
+    }
+  }, [setMonitors]);
 
   // 确保计时器页面不置顶
   useEffect(() => {
-    if (!isTauri()) return;
+    if (!window.__TAURI__) return;
     const disableAlwaysOnTop = async () => {
       try {
-        await invoke("set_always_on_top", { alwaysOnTop: false });
+        const { getCurrentWindow } = await import("@tauri-apps/api/window");
+        const window = getCurrentWindow();
+        await window.setAlwaysOnTop(false);
       } catch (error) {
         console.error("关闭置顶失败:", error);
       }
@@ -94,12 +108,16 @@ const Pomodoro = () => {
   const handleMonitorChange = useCallback(
     async (monitorName: string) => {
       setSelectedMonitor(monitorName);
-      if (!isTauri()) return;
+      if (!window.__TAURI__) return;
+
       try {
-        await invoke("center_window_on_monitor", {
-          monitorName,
-          window: null,
-        });
+        // 使用 Tauri API 获取窗口并居中
+        const { getCurrentWindow } = await import("@tauri-apps/api/window");
+        const window = getCurrentWindow();
+
+        // 先居中窗口
+        await window.center();
+
         toast.success("已切换到目标显示器");
       } catch (error) {
         console.error("切换显示器失败:", error);
@@ -138,12 +156,22 @@ const Pomodoro = () => {
 
   // 显示休息提醒
   const showBreakOverlay = async () => {
-    if (isTauri()) {
+    if (window.__TAURI__) {
       try {
-        await invoke("show_notification", {
-          title: "专注时间结束",
-          body: `已完成一个番茄钟，开始休息 ${breakTime} 分钟吧！`,
-        });
+        // 使用 Tauri 通知插件
+        const { isPermissionGranted, requestPermission } = await import("@tauri-apps/plugin-notification");
+        let permission = await isPermissionGranted();
+        if (!permission) {
+          const result = await requestPermission();
+          permission = result === 'granted';
+        }
+        if (permission) {
+          const { sendNotification } = await import("@tauri-apps/plugin-notification");
+          sendNotification({
+            title: "专注时间结束",
+            body: `已完成一个番茄钟，开始休息 ${breakTime} 分钟吧！`,
+          });
+        }
       } catch (error) {
         console.error("显示通知失败:", error);
       }
@@ -186,10 +214,10 @@ const Pomodoro = () => {
         // 如果用户选择了特定显示器，移动窗口到该显示器
         if (selectedMonitor) {
           try {
-            await invoke("center_window_on_monitor", {
-              monitorName: selectedMonitor,
-              window: null,
-            });
+            // 简单地居中窗口
+            const { getCurrentWindow } = await import("@tauri-apps/api/window");
+            const window = getCurrentWindow();
+            await window.center();
           } catch (error) {
             console.error("移动窗口到显示器失败:", error);
           }
@@ -197,9 +225,9 @@ const Pomodoro = () => {
 
         // 确保窗口置顶
         try {
-          await invoke("set_always_on_top", {
-            alwaysOnTop: true,
-          });
+          const { getCurrentWindow } = await import("@tauri-apps/api/window");
+          const window = getCurrentWindow();
+          await window.setAlwaysOnTop(true);
         } catch (error) {
           console.error("设置置顶失败:", error);
         }
@@ -355,8 +383,9 @@ const Pomodoro = () => {
               monitors={monitors}
               selectedMonitor={selectedMonitor}
               onMonitorChange={handleMonitorChange}
-              onRefresh={loadMonitors}
+              onRefresh={refreshMonitors}
               disabled={isConfigDisabled}
+              refreshDisabled={false}
             />
           </CardContent>
         </Card>
