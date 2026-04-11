@@ -17,7 +17,6 @@ interface VideoBackgroundProps {
 const VideoBackground = ({
   children,
   defaultVideo = "/forest-bg.mp4",
-  overlayOpacity = 0.4,
   fullscreen = true,
   className = "",
 }: VideoBackgroundProps) => {
@@ -62,10 +61,7 @@ const VideoBackground = ({
         className="w-full h-full object-cover"
       />
       {/* 视频上的遮罩 */}
-      <div
-        className="absolute inset-0 bg-black w-full h-full flex items-center justify-center"
-        style={{ opacity: overlayOpacity }}
-      >
+      <div className="absolute inset-0 w-full h-full flex items-center justify-center">
         {children}
       </div>
     </div>

@@ -1,15 +1,14 @@
 import { Timer } from "@/components/Timer";
 import { ITimerRef, TimerStatus } from "@/components/Timer/types";
+import { NumberAdjuster } from "@/components/NumberAdjuster";
+import { MonitorSelector } from "@/components/MonitorSelector";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from "@/components/ui/card";
 import {
   BreakTimeA,
   CurrentLoopA,
@@ -26,9 +25,9 @@ import {
 import { invoke } from "@tauri-apps/api/core";
 import { emit } from "@tauri-apps/api/event";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
-import { BarChart3, Minus, Monitor, Plus, Settings } from "lucide-react";
+import { Settings } from "lucide-react";
 import { useCallback, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 // 检测是否在 Tauri 环境中运行
@@ -37,6 +36,8 @@ const isTauri = () => typeof window !== "undefined" && window.__TAURI__;
 export type TPomodoroStatus = "准备就绪" | "专注中" | "暂停中" | "休息中";
 
 const Pomodoro = () => {
+  const navigate = useNavigate();
+
   // 状态
   const focusTime = useAtomValue(FocusTimeA);
   const breakTime = useAtomValue(BreakTimeA);
@@ -225,11 +226,11 @@ const Pomodoro = () => {
   const getProgressColor = () => {
     switch (pomodoroStatus) {
       case "专注中":
-        return "text-red-500 dark:text-red-400";
+        return "text-rose-500 dark:text-rose-400";
       case "休息中":
-        return "text-green-500 dark:text-green-400";
+        return "text-emerald-500 dark:text-emerald-400";
       default:
-        return "text-blue-500 dark:text-blue-400";
+        return "text-sky-500 dark:text-sky-400";
     }
   };
 
@@ -250,302 +251,105 @@ const Pomodoro = () => {
 
   const isConfigDisabled = pomodoroStatus !== "准备就绪";
 
-  // 数字调整函数
-  const adjustFocusTime = (delta: number) => {
-    const newTime = Math.max(1, Math.min(120, focusTime + delta));
-    setFocusTime(newTime);
-  };
-
-  const adjustBreakTime = (delta: number) => {
-    const newTime = Math.max(1, Math.min(60, breakTime + delta));
-    setBreakTime(newTime);
-  };
-
-  const adjustLoopTimes = (delta: number) => {
-    const newTime = Math.max(1, Math.min(100, loopTimes + delta));
-    setLoopTimes(newTime);
-  };
-
   return (
-    <div className="p-6">
-      <div className="max-w-5xl mx-auto space-y-6">
-        {/* 顶部：统计数据 - 液态玻璃卡片 */}
-        <div className="liquid-glass-wrapper liquid-glass-medium rounded-[2.5rem] p-6">
-          <div className="relative z-[5] flex items-center justify-between">
-            <div className="flex items-center gap-6">
-              <div className="flex items-center gap-2">
-                <BarChart3 className="w-5 h-5 text-foreground/70" />
-                <span className="text-sm text-foreground/70">今日完成</span>
-              </div>
-              <div className="flex gap-4">
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-red-500">
-                    {todayStats.completedPomodoros}
-                  </div>
-                  <div className="text-xs text-foreground/50">番茄钟</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-green-500">
-                    {todayStats.totalFocusMinutes}
-                  </div>
-                  <div className="text-xs text-foreground/50">专注分钟</div>
-                </div>
-              </div>
-            </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              asChild
-              className="liquid-glass-button"
-            >
-              <Link to="/settings">
-                <Settings className="w-4 h-4 mr-1" />
-                设置
-              </Link>
-            </Button>
-          </div>
+    <Card className="w-1/2">
+      <CardHeader>
+        <div className="relative z-[5] flex items-center justify-between">
+          <div className="text-2xl">专注</div>
+          <Button className="flex" onClick={() => navigate("/settings")}>
+            <Settings className="w-4 h-4 mr-1" />
+            设置
+          </Button>
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* 左侧：配置 - 液态玻璃卡片 */}
-          <div className="liquid-glass-wrapper liquid-glass-medium rounded-[2.5rem] p-6">
-            <div className="relative z-[5] space-y-6">
-              {/* 专注时间 */}
-              <div className="space-y-2">
-                <Label className="flex items-center justify-between">
-                  <span>专注时间</span>
-                  <span className="text-sm text-muted-foreground">分钟</span>
-                </Label>
-                <div className="flex items-center justify-center gap-3">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => adjustFocusTime(-5)}
-                    disabled={isConfigDisabled || focusTime <= 5}
-                    className="h-10 w-10 rounded-full"
-                  >
-                    <Minus className="w-4 h-4" />
-                  </Button>
-                  <div className="w-20 h-12 bg-muted/50 rounded-xl flex items-center justify-center border">
-                    <Input
-                      type="number"
-                      min={1}
-                      max={120}
-                      value={focusTime}
-                      onChange={(e) => {
-                        const val = parseInt(e.target.value) || 1;
-                        const clamped = Math.max(1, Math.min(120, val));
-                        setFocusTime(clamped);
-                      }}
-                      disabled={isConfigDisabled}
-                      className="
-                        w-14 h-8
-                        text-center text-lg font-semibold
-                        bg-transparent border-0
-                        focus-visible:ring-0 focus-visible:ring-offset-0
-                        [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none
-                      "
-                    />
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => adjustFocusTime(5)}
-                    disabled={isConfigDisabled || focusTime >= 120}
-                    className="h-10 w-10 rounded-full"
-                  >
-                    <Plus className="w-4 h-4" />
-                  </Button>
-                </div>
-              </div>
+      </CardHeader>
+      <CardContent className="flex gap-4">
+        {/* 左侧：配置 */}
+        <Card className="flex-1">
+          <CardContent className="space-y-6">
+            <NumberAdjuster
+              label="专注时间"
+              value={focusTime}
+              onChange={setFocusTime}
+              min={1}
+              max={120}
+              step={5}
+              unit="分钟"
+              disabled={isConfigDisabled}
+            />
+            <NumberAdjuster
+              label="休息时间"
+              value={breakTime}
+              onChange={setBreakTime}
+              min={1}
+              max={60}
+              step={1}
+              unit="分钟"
+              disabled={isConfigDisabled}
+            />
+            <NumberAdjuster
+              label="循环次数"
+              value={loopTimes}
+              onChange={setLoopTimes}
+              min={1}
+              max={100}
+              step={5}
+              unit="次"
+              disabled={isConfigDisabled}
+            />
+            <MonitorSelector
+              monitors={monitors}
+              selectedMonitor={selectedMonitor}
+              onMonitorChange={handleMonitorChange}
+              onRefresh={loadMonitors}
+              disabled={isConfigDisabled}
+            />
+          </CardContent>
+        </Card>
 
-              {/* 休息时间 */}
-              <div className="space-y-2">
-                <Label className="flex items-center justify-between">
-                  <span>休息时间</span>
-                  <span className="text-sm text-muted-foreground">分钟</span>
-                </Label>
-                <div className="flex items-center justify-center gap-3">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => adjustBreakTime(-1)}
-                    disabled={isConfigDisabled || breakTime <= 1}
-                    className="h-10 w-10 rounded-full"
-                  >
-                    <Minus className="w-4 h-4" />
-                  </Button>
-                  <div className="w-20 h-12 bg-muted/50 rounded-xl flex items-center justify-center border">
-                    <Input
-                      type="number"
-                      min={1}
-                      max={60}
-                      value={breakTime}
-                      onChange={(e) => {
-                        const val = parseInt(e.target.value) || 1;
-                        const clamped = Math.max(1, Math.min(60, val));
-                        setBreakTime(clamped);
-                      }}
-                      disabled={isConfigDisabled}
-                      className="
-                        w-14 h-8
-                        text-center text-lg font-semibold
-                        bg-transparent border-0
-                        focus-visible:ring-0 focus-visible:ring-offset-0
-                        [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none
-                      "
-                    />
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => adjustBreakTime(1)}
-                    disabled={isConfigDisabled || breakTime >= 60}
-                    className="h-10 w-10 rounded-full"
-                  >
-                    <Plus className="w-4 h-4" />
-                  </Button>
-                </div>
-              </div>
+        {/* 右侧：计时器 */}
+        <Card className="flex-1">
+          <CardContent>
+            <Timer
+              status={mapPomodoroStatusToTimerStatus(pomodoroStatus)}
+              initialTime={getCurrentPhaseTime()}
+              progressColor={getProgressColor()}
+              label={pomodoroStatus}
+              subLabel={
+                pomodoroStatus !== "准备就绪"
+                  ? `第 ${currentLoop} / ${loopTimes} 轮`
+                  : undefined
+              }
+              timerRef={timerRef}
+              onStatusChange={handleStatusChange}
+              onComplete={onComplete}
+              onReset={resetTimer}
+              className="mb-6"
+            />
 
-              {/* 循环次数 */}
-              <div className="space-y-2">
-                <Label className="flex items-center justify-between">
-                  <span>循环次数</span>
-                  <span className="text-sm text-muted-foreground">次</span>
-                </Label>
-                <div className="flex items-center justify-center gap-3">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => adjustLoopTimes(-5)}
-                    disabled={isConfigDisabled || loopTimes <= 5}
-                    className="h-10 w-10 rounded-full"
-                  >
-                    <Minus className="w-4 h-4" />
-                  </Button>
-                  <div className="w-20 h-12 bg-muted/50 rounded-xl flex items-center justify-center border">
-                    <Input
-                      type="number"
-                      min={1}
-                      max={100}
-                      value={loopTimes}
-                      onChange={(e) => {
-                        const val = parseInt(e.target.value) || 1;
-                        const clamped = Math.max(1, Math.min(100, val));
-                        setLoopTimes(clamped);
-                      }}
-                      disabled={isConfigDisabled}
-                      className="
-                        w-14 h-8
-                        text-center text-lg font-semibold
-                        bg-transparent border-0
-                        focus-visible:ring-0 focus-visible:ring-offset-0
-                        [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none
-                      "
-                    />
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => adjustLoopTimes(5)}
-                    disabled={isConfigDisabled || loopTimes >= 100}
-                    className="h-10 w-10 rounded-full"
-                  >
-                    <Plus className="w-4 h-4" />
-                  </Button>
-                </div>
-              </div>
-
-              {/* 显示器选择 */}
-              <div className="space-y-2">
-                <Label className="flex items-center gap-2">
-                  <Monitor className="w-4 h-4" />
-                  显示位置
-                </Label>
-                <Select
-                  value={selectedMonitor || "primary"}
-                  onValueChange={handleMonitorChange}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="选择显示器" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {monitors.monitors.map((monitor, index) => (
-                      <SelectItem
-                        key={monitor.name || `monitor-${index}`}
-                        value={monitor.name || "primary"}
-                      >
-                        {monitor.is_primary
-                          ? "主显示器"
-                          : `显示器 ${index + 1}`}
-                        ({monitor.width}x{monitor.height})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* 重新加载显示器按钮 */}
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={loadMonitors}
-                className="w-full liquid-glass-button"
-              >
-                刷新显示器列表
-              </Button>
+            {/* 状态信息 */}
+            <div className="text-center space-y-1">
+              {pomodoroStatus === "专注中" && (
+                <p className="text-red-500 dark:text-red-400">
+                  * 专注中 - 请远离手机！
+                </p>
+              )}
+              {pomodoroStatus === "休息中" && (
+                <p className="text-green-500 dark:text-green-400">
+                  * 休息中 - 站起来动一动！
+                </p>
+              )}
+              {pomodoroStatus === "暂停中" && (
+                <p className="text-yellow-500 dark:text-yellow-400">* 已暂停</p>
+              )}
             </div>
-          </div>
+          </CardContent>
+        </Card>
+      </CardContent>
 
-          {/* 右侧：计时器 - 液态玻璃卡片 */}
-          <div className="liquid-glass-wrapper liquid-glass-medium rounded-[2.5rem] p-6 flex flex-col items-center justify-center min-h-[320px] lg:min-h-0">
-            <div className="relative z-[5] w-full flex flex-col items-center">
-              <Timer
-                status={mapPomodoroStatusToTimerStatus(pomodoroStatus)}
-                initialTime={getCurrentPhaseTime()}
-                progressColor={getProgressColor()}
-                label={pomodoroStatus}
-                subLabel={
-                  pomodoroStatus !== "准备就绪"
-                    ? `第 ${currentLoop} / ${loopTimes} 轮`
-                    : undefined
-                }
-                timerRef={timerRef}
-                onStatusChange={handleStatusChange}
-                onComplete={onComplete}
-                onReset={resetTimer}
-                className="mb-6"
-              />
-
-              {/* 状态信息 */}
-              <div className="text-center space-y-1">
-                {pomodoroStatus === "专注中" && (
-                  <p className="text-red-500 dark:text-red-400">
-                    * 专注中 - 请远离手机！
-                  </p>
-                )}
-                {pomodoroStatus === "休息中" && (
-                  <p className="text-green-500 dark:text-green-400">
-                    * 休息中 - 站起来动一动！
-                  </p>
-                )}
-                {pomodoroStatus === "暂停中" && (
-                  <p className="text-yellow-500 dark:text-yellow-400">
-                    * 已暂停
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-        {/* 底部提示 */}
-        <div className="w-full liquid-glass-wrapper liquid-glass-subtle rounded-2xl p-4 text-center">
-          <div className="relative z-[5] text-sm text-foreground/60">
-            <p>* 提示：休息时会自动置顶显示</p>
-          </div>
-        </div>
-      </div>
-    </div>
+      <CardFooter>
+        <div>* 提示：休息时会自动置顶显示</div>
+      </CardFooter>
+    </Card>
   );
 };
 

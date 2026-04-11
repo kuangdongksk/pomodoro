@@ -2,7 +2,6 @@ import App from "@/App";
 import Pomodoro from "@/pages/Pomodoro/Pomodoro";
 import { createBrowserRouter } from "react-router-dom";
 import Break from "../pages/Break";
-import Focus from "../pages/Pomodoro/components/Focus";
 import Settings from "../pages/Settings/Settings";
 
 export interface RouteConfig {
@@ -29,10 +28,6 @@ const router = createBrowserRouter([
   {
     path: "/break",
     element: <Break />,
-  },
-  {
-    path: "/focus",
-    element: <Focus />,
   },
 ]);
 
