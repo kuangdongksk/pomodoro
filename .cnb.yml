@@ -106,7 +106,7 @@ release:
           script: |
             corepack enable
             corepack prepare pnpm@latest --activate
-            pnpm install
+            pnpm install --no-frozen-lockfile
 
         # 构建 Web
         - name: build
@@ -257,7 +257,7 @@ release:
             script: |
               corepack enable
               corepack prepare pnpm@latest --activate
-              pnpm install
+              pnpm install --no-frozen-lockfile
 
           - name: build
             script: pnpm run web:build
@@ -301,7 +301,7 @@ release:
             script: |
               corepack enable
               corepack prepare pnpm@latest --activate
-              pnpm install
+              pnpm install --no-frozen-lockfile
 
           - name: build
             script: pnpm run web:build
@@ -350,7 +350,7 @@ release:
             script: |
               corepack enable
               corepack prepare pnpm@latest --activate
-              pnpm install
+              pnpm install --no-frozen-lockfile
 
           - name: build
             script: pnpm run web:build
