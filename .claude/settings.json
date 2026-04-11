@@ -6,7 +6,9 @@
       "Skill(frontend-dev:shadcn)",
       "Skill(frontend-dev:shadcn:*)",
       "Bash(pnpm install:*)",
-      "Bash(cargo check:*)"
+      "Bash(cargo check:*)",
+      "Bash(git add:*)",
+      "Bash(git commit -m ':*)"
     ]
   },
   "enabledPlugins": {
