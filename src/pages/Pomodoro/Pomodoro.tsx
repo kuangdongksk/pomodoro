@@ -3,11 +3,7 @@ import { ITimerRef, TimerStatus } from "@/components/Timer/types";
 import { NumberAdjuster } from "@/components/NumberAdjuster";
 import { MonitorSelector } from "@/components/MonitorSelector";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
   BreakTimeA,
   CurrentLoopA,
@@ -30,6 +26,10 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 export type TPomodoroStatus = "准备就绪" | "专注中" | "暂停中" | "休息中";
+
+// const invoke = window.__TAURI__.core.invoke;
+invoke<MonitorListResult>("get_monitors");
+console.log(`🚀 ~ invoke<MonitorListResult>("get_monitors"):`, invoke<MonitorListResult>("get_monitors"))
 
 const Pomodoro = () => {
   const navigate = useNavigate();
@@ -83,7 +83,8 @@ const Pomodoro = () => {
       toast.success(`显示器列表已刷新，共 ${result.monitors.length} 个显示器`);
     } catch (error) {
       console.error("刷新显示器失败:", error);
-      const errorMessage = error instanceof Error ? error.message : String(error);
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
       console.error("刷新显示器失败详情:", errorMessage);
       toast.error(`刷新显示器失败: ${errorMessage}`);
     }
@@ -159,14 +160,16 @@ const Pomodoro = () => {
     if (window.__TAURI__) {
       try {
         // 使用 Tauri 通知插件
-        const { isPermissionGranted, requestPermission } = await import("@tauri-apps/plugin-notification");
+        const { isPermissionGranted, requestPermission } =
+          await import("@tauri-apps/plugin-notification");
         let permission = await isPermissionGranted();
         if (!permission) {
           const result = await requestPermission();
-          permission = result === 'granted';
+          permission = result === "granted";
         }
         if (permission) {
-          const { sendNotification } = await import("@tauri-apps/plugin-notification");
+          const { sendNotification } =
+            await import("@tauri-apps/plugin-notification");
           sendNotification({
             title: "专注时间结束",
             body: `已完成一个番茄钟，开始休息 ${breakTime} 分钟吧！`,
