@@ -14,23 +14,17 @@ release:
   # ============================================
   pull_request.merged:
     release-create-tag:
-        <<: *tauri-env
-        stages:
-          # 1. 启用 pnpm
-          - name: install-pnpm
-            script: |
-              corepack enable
-              corepack prepare pnpm@${PNPM_VERSION} --activate
+      docker: !reference [.templates, base_env, docker]
+      volumes: !reference [.templates, base_env, volumes]
+      env: !reference [.templates, base_env, env]
+      stages:
+        - name: extract-version
+          script: !include .cnb/scripts/extract-version.sh
+          exports:
+            tag: TAG_NAME
 
-          # 2. 从 package.json 提取版本号
-          - name: extract-version
-            script: !include .cnb/scripts/extract-version.sh
-            exports:
-              tag: TAG_NAME
-
-          # 3. 创建并推送 Git Tag
-          - name: create-and-push-tag
-            script: !include .cnb/scripts/create-and-push-tag.sh
+        - name: create-and-push-tag
+          script: !include .cnb/scripts/create-and-push-tag.sh
 
   # ============================================
   # Tag 推送时触发
@@ -41,21 +35,16 @@ release:
     # Windows 平台构建
     # ============================================
     release-build-windows:
-      <<: *tauri-env
+      docker: !reference [.templates, base_env, docker]
+      volumes: !reference [.templates, base_env, volumes]
+      env: !reference [.templates, base_env, env]
       runner:
         cpus: 4
-        tags: ["windows"]  # 使用 Windows runner
-      env:
-        # Windows 构建目标
-        TAURI_TARGET: "msi"
+        tags: ["windows"]
       stages:
-        # 1. 安装 pnpm
-        - name: install-pnpm
-          script: |
-            corepack enable
-            corepack prepare pnpm@${PNPM_VERSION} --activate
+        - !reference [.templates, install-deps]
+        - !reference [.templates, lint-stage]
 
-        # 2. 安装 Rust 工具链
         - name: install-rust
           script: |
             curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
@@ -63,22 +52,12 @@ release:
             rustc --version
             cargo --version
 
-        # 3. 安装项目依赖
-        - name: install-dependencies
-          script: pnpm install --frozen-lockfile
-
-        # 4. 类型检查
-        - name: type-check
-          script: pnpm run web:build
-
-        # 5. 构建 Windows 应用
         - name: build-windows
           script: |
             export PATH="$HOME/.cargo/bin:$PATH"
             pnpm tauri build --target msis
           timeout: 30m
 
-        # 6. 发布到 CNB Release
         - name: publish-windows
           type: release:update
           options:
@@ -90,21 +69,16 @@ release:
     # macOS 平台构建
     # ============================================
     release-build-macos:
-      <<: *tauri-env
+      docker: !reference [.templates, base_env, docker]
+      volumes: !reference [.templates, base_env, volumes]
+      env: !reference [.templates, base_env, env]
       runner:
         cpus: 4
-        tags: ["macos"]  # 使用 macOS runner
-      env:
-        # macOS 构建目标
-        TAURI_TARGET: "dmg"
+        tags: ["macos"]
       stages:
-        # 1. 安装 pnpm
-        - name: install-pnpm
-          script: |
-            corepack enable
-            corepack prepare pnpm@${PNPM_VERSION} --activate
+        - !reference [.templates, install-deps]
+        - !reference [.templates, lint-stage]
 
-        # 2. 安装 Rust 工具链（macOS 通常自带或通过 brew 安装）
         - name: install-rust
           script: |
             if ! command -v rustc &> /dev/null; then
@@ -114,27 +88,15 @@ release:
             rustc --version
             cargo --version
 
-        # 3. 安装系统依赖（macOS）
         - name: install-system-deps
           script: |
-            # macOS 通常已安装 Xcode 命令行工具
             xcode-select --install 2>&1 | grep already || true
 
-        # 4. 安装项目依赖
-        - name: install-dependencies
-          script: pnpm install --frozen-lockfile
-
-        # 5. 类型检查
-        - name: type-check
-          script: pnpm run web:build
-
-        # 6. 构建 macOS 应用
         - name: build-macos
           script: |
             pnpm tauri build --target dmg
           timeout: 30m
 
-        # 7. 发布到 CNB Release
         - name: publish-macos
           type: release:update
           options:
@@ -143,21 +105,19 @@ release:
               - src-tauri/target/release/bundle/macos/*.app
 
     # ============================================
-    # Linux 平台构建（可选）
+    # Linux 平台构建
     # ============================================
     release-build-linux:
-      <<: *tauri-env
+      docker: !reference [.templates, base_env, docker]
+      volumes: !reference [.templates, base_env, volumes]
+      env: !reference [.templates, base_env, env]
       runner:
         cpus: 4
-        tags: ["linux"]  # 使用 Linux runner
+        tags: ["linux"]
       stages:
-        # 1. 安装 pnpm
-        - name: install-pnpm
-          script: |
-            corepack enable
-            corepack prepare pnpm@${PNPM_VERSION} --activate
+        - !reference [.templates, install-deps]
+        - !reference [.templates, lint-stage]
 
-        # 2. 安装 Rust 工具链
         - name: install-rust
           script: |
             curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
@@ -165,7 +125,6 @@ release:
             rustc --version
             cargo --version
 
-        # 3. 安装系统依赖（Linux）
         - name: install-system-deps
           script: |
             apt-get update
@@ -180,22 +139,12 @@ release:
               libayatana-appindicator3-dev \
               librsvg2-dev
 
-        # 4. 安装项目依赖
-        - name: install-dependencies
-          script: pnpm install --frozen-lockfile
-
-        # 5. 类型检查
-        - name: type-check
-          script: pnpm run web:build
-
-        # 6. 构建 Linux 应用
         - name: build-linux
           script: |
             export PATH="$HOME/.cargo/bin:$PATH"
             pnpm tauri build --target deb
           timeout: 30m
 
-        # 7. 发布到 CNB Release
         - name: publish-linux
           type: release:update
           options:
