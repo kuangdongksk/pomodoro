@@ -43,6 +43,6 @@ fn main() {
       pomodoro_end_break,
       pomodoro_postpone_break,
     ])
-    .run(tauri::generate_context())
+    .run(tauri::generate_context!())
     .expect("error while running tauri application");
 }
