@@ -1,32 +1,56 @@
 import { Button } from "@/components/ui/button";
-import CardContent from "@mui/material/CardContent";
 import { useInterval } from "ahooks";
 import dayjs from "dayjs";
 import { useEffect, useImperativeHandle, useState } from "react";
-import { Card, CardFooter } from "../ui/card";
+import { Card, CardContent, CardFooter } from "../ui/card";
 import { TimerProps } from "./types";
 
-const Timer = ({
-  status,
-  version,
-  //
-  backgroundColor = "text-primary-foreground",
-  className = "",
-  initialTime = 0,
-  label,
-  pauseButtonText = "暂停",
-  progressColor = "text-primary",
-  resetButtonText = "重置",
-  subLabel,
-  showControls = true,
-  startButtonText = "开始",
-  timerRef,
-  //
-  onComplete,
-  onStatusChange,
-  onTimeChange,
-  onReset,
-}: TimerProps) => {
+// Timer-only custom props that should never pass to DOM elements
+const TIMER_OWN_PROPS = [
+  "status",
+  "version",
+  "initialTime",
+  "progressColor",
+  "subLabel",
+  "timerRef",
+  "onComplete",
+  "onStatusChange",
+  "onTimeChange",
+  "onReset",
+  "showControls",
+  "backgroundColor",
+  "label",
+  "pauseButtonText",
+  "resetButtonText",
+  "startButtonText",
+];
+
+const Timer = (props: TimerProps) => {
+  const {
+    status,
+    version,
+    backgroundColor = "text-primary-foreground",
+    className = "",
+    initialTime = 0,
+    label,
+    pauseButtonText = "暂停",
+    progressColor = "text-primary",
+    resetButtonText = "重置",
+    subLabel,
+    showControls = true,
+    startButtonText = "开始",
+    timerRef,
+    onComplete,
+    onStatusChange,
+    onTimeChange,
+    onReset,
+  } = props;
+
+  // Filter out timer-only props so they never leak to DOM
+  const domProps = Object.fromEntries(
+    Object.entries(props).filter(([key]) => !TIMER_OWN_PROPS.includes(key)),
+  );
+
   // 计算圆形进度条的周长
   const radius = 45;
   const circumference = 2 * Math.PI * radius;
@@ -73,15 +97,16 @@ const Timer = ({
   };
 
   return (
-    <Card
-      className={`h-full flex flex-col items-center justify-center ${className}`}
-    >
-      <CardContent>
+    <Card className={`timer-card ${className}`} {...domProps}>
+      <CardContent className="flex flex-col items-center">
         <div className="relative w-72 h-72 mb-8">
           {/* 背景圆环 */}
-          <svg className="w-full h-full" viewBox="0 0 100 100">
+          <svg
+            className="w-full h-full timer-progress-ring"
+            viewBox="0 0 100 100"
+          >
             <circle
-              className={`${backgroundColor} stroke-current`}
+              className={`${backgroundColor} timer-progress-bg stroke-current`}
               strokeWidth="5"
               cx="50"
               cy="50"
@@ -91,7 +116,7 @@ const Timer = ({
 
             {/* 进度圆环 */}
             <circle
-              className={`${progressColor} stroke-current transition-all duration-1000 ease-linear`}
+              className={`${progressColor} timer-progress-fill stroke-current transition-all duration-1000 ease-linear`}
               strokeWidth="5"
               strokeLinecap="round"
               cx="50"
@@ -121,12 +146,13 @@ const Timer = ({
 
       {/* 控制按钮 */}
       {showControls && (
-        <CardFooter>
+        <CardFooter className="flex justify-center gap-3">
           {status === "ready" || status === "paused" ? (
             <Button
               onClick={() => onStatusChange?.("running")}
               variant="default"
               size="lg"
+              className="timer-button"
             >
               {status === "ready" ? startButtonText : "继续"}
             </Button>
@@ -135,6 +161,7 @@ const Timer = ({
               onClick={() => onStatusChange?.("paused")}
               variant="secondary"
               size="lg"
+              className="timer-button"
             >
               {pauseButtonText}
             </Button>
@@ -143,7 +170,7 @@ const Timer = ({
             onClick={handleResetClick}
             variant="destructive"
             size="lg"
-            className="ml-3"
+            className="timer-button"
           >
             {resetButtonText}
           </Button>

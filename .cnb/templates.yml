@@ -1,0 +1,50 @@
+# ============================================
+# CNB 公共模板配置
+# ============================================
+# 本文件定义可在各工作流中复用的公共模板
+#
+
+templates:
+  # Tauri 构建环境模板（Node.js + Rust）
+  tauri-env: &tauri-env
+    docker:
+      image: node:20
+    env:
+      # Rust 环境变量
+      RUST_BACKTRACE: "1"
+      # pnpm 配置
+      PNPM_VERSION: "10.11.1"
+      # Node.js 选项
+      NODE_OPTIONS: "--max-old-space-size=4096"
+      # Tauri 构建配置
+      TAURI_BUNDLE_SKIP_SIGNING: "true"
+      TAURI_PRIVATE_KEY: ""
+      TAURI_KEY_PASSWORD: ""
+
+  # 依赖安装阶段
+  install-deps: &install-deps
+    - name: install-pnpm
+      script: |
+        corepack enable
+        corepack prepare pnpm@${PNPM_VERSION} --activate
+    - name: install-dependencies
+      script: pnpm install --frozen-lockfile
+
+  # 代码检查阶段
+  lint-stage: &lint-stage
+    - name: type-check
+      script: pnpm run web:build
+
+  # 发布到 CNB Release 的模板
+  release-publish: &release-publish
+    - name: publish-to-cnb-release
+      type: release:update
+      options:
+        # 指定要发布的文件路径
+        assets:
+          - src-tauri/target/release/bundle/**/*.exe
+          - src-tauri/target/release/bundle/**/*.msi
+          - src-tauri/target/release/bundle/**/*.app
+          - src-tauri/target/release/bundle/**/*.dmg
+          - src-tauri/target/release/bundle/deb/**/*.deb
+          - src-tauri/target/release/bundle/appimage/**/*.AppImage

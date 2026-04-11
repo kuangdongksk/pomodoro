@@ -1,20 +1,12 @@
 import App from "@/App";
-import NoteEditor from "@/pages/Note";
-import CherryMarkdown from "@/pages/Note/CherryMarkdown";
-import MilkdownEditor from "@/pages/Note/MilkDown";
-import Hello from "@/pages/hello";
-import { ReactNode } from "react";
+import Pomodoro from "@/pages/Pomodoro/Pomodoro";
 import { createBrowserRouter } from "react-router-dom";
-import VditorNote from "../pages/Note/Vditor";
-import BreakOverlay from "../pages/Pomodoro/BreakOverlay";
-import Pomodoro from "../pages/Pomodoro/Pomodoro";
-import Setting from "../pages/Setting/Setting";
-import { GamePage } from "../pages/game/战棋/GamePage";
+import Break from "../pages/Break";
+import Focus from "../pages/Pomodoro/components/Focus";
+import Settings from "../pages/Settings/Settings";
 
 export interface RouteConfig {
   path: string;
-  element: ReactNode;
-  icon?: ReactNode;
   title?: string;
   children?: RouteConfig[];
 }
@@ -25,53 +17,30 @@ const router = createBrowserRouter([
     element: <App />,
     children: [
       {
-        path: "/noteEditor",
-        children: [
-          {
-            index: true,
-            element: <NoteEditor />,
-          },
-          {
-            path: "/noteEditor/vditorNote",
-            element: <VditorNote />,
-          },
-          {
-            path: "/noteEditor/milkdown",
-            element: <MilkdownEditor />,
-          },
-          {
-            path: "/noteEditor/cherry",
-            element: <CherryMarkdown />,
-          },
-        ],
-      },
-      {
-        path: "/pomodoro",
+        path: "/",
         element: <Pomodoro />,
       },
       {
-        path: "/game",
-        children: [
-          {
-            path: "/game/battlegrounds",
-            element: <GamePage />,
-          },
-        ],
-      },
-      {
-        path: "/setting",
-        element: <Setting />,
+        path: "/settings",
+        element: <Settings />,
       },
     ],
   },
   {
-    path: "/break-overlay",
-    element: <BreakOverlay />,
+    path: "/break",
+    element: <Break />,
   },
   {
-    path: "/hello",
-    element: <Hello />,
+    path: "/focus",
+    element: <Focus />,
   },
 ]);
 
 export default router;
+
+export const mainRoute: RouteConfig[] = [
+  {
+    path: "/",
+    title: "番茄钟",
+  },
+];

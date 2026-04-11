@@ -1,23 +1,24 @@
-import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
-import "./App.less";
-import Home from "./pages/home/Home";
+import { VideoBackground } from "@/components/VideoBackground";
+import { Toaster } from "@/components/ui/sonner";
+import { Outlet } from "react-router-dom";
 
 function App() {
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    const token = localStorage.getItem("authToken");
-    if (token === "未登录") {
-      toast.error("您还未登录！");
-      navigate("/hello");
-    }
-  }, []);
-
   return (
-    <div className="flex h-screen">
-      <Home />
+    <div className="relative w-full h-screen overflow-hidden">
+      {/* 全局视频背景 */}
+      <VideoBackground
+        overlayOpacity={0.35}
+        fullscreen={false}
+        className="fixed inset-0"
+      >
+        {/* 应用内容 */}
+        <div className="relative z-10 w-full h-full overflow-auto">
+          <Toaster />
+          <main className="w-full">
+            <Outlet />
+          </main>
+        </div>
+      </VideoBackground>
     </div>
   );
 }

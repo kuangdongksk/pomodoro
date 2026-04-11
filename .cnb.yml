@@ -1,0 +1,17 @@
+# ============================================
+# 云原生构建配置文件
+# ============================================
+# 文档: https://docs.cnb.cool/
+#
+# 主配置入口 - 本文件仅作为入口，具体配置在引用的文件中
+#
+# 目录结构:
+# .cnb.yml                 # 主入口（本文件）
+# .cnb/templates.yml        # 公共模板（锚点定义）
+# .cnb/workflows/           # 工作流目录
+# └── release.yml          # release 分支工作流
+#
+
+include:
+  - .cnb/templates.yml       # 公共模板 - 必须先引入
+  - .cnb/workflows/release.yml  # release 分支工作流
