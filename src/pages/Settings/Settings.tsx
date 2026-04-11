@@ -314,7 +314,7 @@ const Settings = () => {
           </CardHeader>
           <CardContent>
             <Button variant="secondary" className="w-full" asChild>
-              <Link to="/break-overlay" target="_blank">
+              <Link to="/break" target="_blank">
                 打开休息页面预览
               </Link>
             </Button>
