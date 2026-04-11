@@ -13,7 +13,7 @@ release:
   # 自动提取版本号、创建 Tag 并推送
   # ============================================
   pull_request.merged:
-    - release-create-tag:
+    release-create-tag:
         <<: *tauri-env
         stages:
           # 1. 启用 pnpm
@@ -40,7 +40,7 @@ release:
     # ============================================
     # Windows 平台构建
     # ============================================
-    - name: release-build-windows
+    release-build-windows:
       <<: *tauri-env
       runner:
         cpus: 4
@@ -89,7 +89,7 @@ release:
     # ============================================
     # macOS 平台构建
     # ============================================
-    - name: release-build-macos
+    release-build-macos:
       <<: *tauri-env
       runner:
         cpus: 4
@@ -145,7 +145,7 @@ release:
     # ============================================
     # Linux 平台构建（可选）
     # ============================================
-    - name: release-build-linux
+    release-build-linux:
       <<: *tauri-env
       runner:
         cpus: 4
