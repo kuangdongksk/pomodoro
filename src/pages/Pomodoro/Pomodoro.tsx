@@ -27,6 +27,7 @@ import { emit } from "@tauri-apps/api/event";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { Settings } from "lucide-react";
 import { useCallback, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 // 检测是否在 Tauri 环境中运行
@@ -35,6 +36,8 @@ const isTauri = () => typeof window !== "undefined" && window.__TAURI__;
 export type TPomodoroStatus = "准备就绪" | "专注中" | "暂停中" | "休息中";
 
 const Pomodoro = () => {
+  const navigate = useNavigate();
+
   // 状态
   const focusTime = useAtomValue(FocusTimeA);
   const breakTime = useAtomValue(BreakTimeA);
@@ -223,11 +226,11 @@ const Pomodoro = () => {
   const getProgressColor = () => {
     switch (pomodoroStatus) {
       case "专注中":
-        return "text-red-500 dark:text-red-400";
+        return "text-rose-500 dark:text-rose-400";
       case "休息中":
-        return "text-green-500 dark:text-green-400";
+        return "text-emerald-500 dark:text-emerald-400";
       default:
-        return "text-blue-500 dark:text-blue-400";
+        return "text-sky-500 dark:text-sky-400";
     }
   };
 
@@ -253,7 +256,7 @@ const Pomodoro = () => {
       <CardHeader>
         <div className="relative z-[5] flex items-center justify-between">
           <div className="text-2xl">专注</div>
-          <Button className="flex" onClick={() => {}}>
+          <Button className="flex" onClick={() => navigate("/settings")}>
             <Settings className="w-4 h-4 mr-1" />
             设置
           </Button>
