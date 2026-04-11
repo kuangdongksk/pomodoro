@@ -1,8 +1,10 @@
 import { Button } from "@/components/ui/button";
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -100,21 +102,22 @@ const Settings = () => {
   ];
 
   return (
-    <Card>
-      <div className="max-w-2xl mx-auto space-y-6">
-        {/* 顶部导航 */}
-        <div className="flex items-center gap-4 mb-6">
+    <Card className="w-1/2">
+      <CardHeader>
+        <CardTitle>设置</CardTitle>
+        <CardDescription>设置</CardDescription>
+        <CardAction>
           <Button variant="ghost" size="sm" asChild>
             <Link to="/">
               <ChevronLeft className="w-4 h-4 mr-1" />
               返回
             </Link>
           </Button>
-          <h1 className="text-2xl font-bold">设置</h1>
-        </div>
-
+        </CardAction>
+      </CardHeader>
+      <CardContent className="flex">
         {/* 视频设置 */}
-        <Card>
+        <Card className="flex-2">
           <CardHeader>
             <div className="flex items-center gap-2">
               <Video className="w-5 h-5" />
@@ -243,7 +246,7 @@ const Settings = () => {
         </Card>
 
         {/* 休息文案设置 */}
-        <Card>
+        <Card className="flex-1">
           <CardHeader>
             <CardTitle>休息文案设置</CardTitle>
             <CardDescription>自定义休息页面显示的文字内容</CardDescription>
@@ -302,9 +305,9 @@ const Settings = () => {
             </Button>
           </CardContent>
         </Card>
-
-        {/* 预览 */}
-        <Card>
+      </CardContent>
+      <CardFooter>
+        <Card className="flex-1">
           <CardHeader>
             <CardTitle>预览</CardTitle>
             <CardDescription>查看休息页面的效果</CardDescription>
@@ -317,7 +320,7 @@ const Settings = () => {
             </Button>
           </CardContent>
         </Card>
-      </div>
+      </CardFooter>
     </Card>
   );
 };
