@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardFooter,
   CardHeader,
 } from "@/components/ui/card";
 import {
@@ -226,11 +225,11 @@ const Pomodoro = () => {
   const getProgressColor = () => {
     switch (pomodoroStatus) {
       case "专注中":
-        return "text-rose-500 dark:text-rose-400";
+        return "text-fuchsia-400/80 dark:text-fuchsia-300/75";
       case "休息中":
-        return "text-emerald-500 dark:text-emerald-400";
+        return "text-cyan-400/80 dark:text-cyan-300/75";
       default:
-        return "text-sky-500 dark:text-sky-400";
+        return "text-violet-400/80 dark:text-violet-300/75";
     }
   };
 
@@ -256,6 +255,7 @@ const Pomodoro = () => {
       <CardHeader>
         <div className="relative z-[5] flex items-center justify-between">
           <div className="text-2xl">专注</div>
+          <span>提示：休息时会自动置顶显示</span>
           <Button className="flex" onClick={() => navigate("/settings")}>
             <Settings className="w-4 h-4 mr-1" />
             设置
@@ -307,48 +307,23 @@ const Pomodoro = () => {
         </Card>
 
         {/* 右侧：计时器 */}
-        <Card className="flex-1">
-          <CardContent>
-            <Timer
-              status={mapPomodoroStatusToTimerStatus(pomodoroStatus)}
-              initialTime={getCurrentPhaseTime()}
-              progressColor={getProgressColor()}
-              label={pomodoroStatus}
-              subLabel={
-                pomodoroStatus !== "准备就绪"
-                  ? `第 ${currentLoop} / ${loopTimes} 轮`
-                  : undefined
-              }
-              timerRef={timerRef}
-              onStatusChange={handleStatusChange}
-              onComplete={onComplete}
-              onReset={resetTimer}
-              className="mb-6"
-            />
-
-            {/* 状态信息 */}
-            <div className="text-center space-y-1">
-              {pomodoroStatus === "专注中" && (
-                <p className="text-red-500 dark:text-red-400">
-                  * 专注中 - 请远离手机！
-                </p>
-              )}
-              {pomodoroStatus === "休息中" && (
-                <p className="text-green-500 dark:text-green-400">
-                  * 休息中 - 站起来动一动！
-                </p>
-              )}
-              {pomodoroStatus === "暂停中" && (
-                <p className="text-yellow-500 dark:text-yellow-400">* 已暂停</p>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+        <Timer
+          className="flex-1"
+          status={mapPomodoroStatusToTimerStatus(pomodoroStatus)}
+          initialTime={getCurrentPhaseTime()}
+          progressColor={getProgressColor()}
+          label={pomodoroStatus}
+          subLabel={
+            pomodoroStatus !== "准备就绪"
+              ? `第 ${currentLoop} / ${loopTimes} 轮`
+              : undefined
+          }
+          timerRef={timerRef}
+          onStatusChange={handleStatusChange}
+          onComplete={onComplete}
+          onReset={resetTimer}
+        />
       </CardContent>
-
-      <CardFooter>
-        <div>* 提示：休息时会自动置顶显示</div>
-      </CardFooter>
     </Card>
   );
 };
