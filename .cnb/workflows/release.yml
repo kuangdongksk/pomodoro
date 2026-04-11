@@ -45,9 +45,10 @@ release:
             timeout: 30m
 
           - name: publish-windows
-            type: release:update
-            options:
-              assets:
+            image: cnbcool/attachments:latest
+            settings:
+              tag: ${TAG_NAME}
+              attachments:
                 - src-tauri/target/release/bundle/msi/*.msi
                 - src-tauri/target/release/bundle/nsis/*.exe
 
@@ -81,9 +82,10 @@ release:
             timeout: 30m
 
           - name: publish-macos
-            type: release:update
-            options:
-              assets:
+            image: cnbcool/attachments:latest
+            settings:
+              tag: ${TAG_NAME}
+              attachments:
                 - src-tauri/target/release/bundle/dmg/*.dmg
                 - src-tauri/target/release/bundle/macos/*.app
 
@@ -126,8 +128,9 @@ release:
             timeout: 30m
 
           - name: publish-linux
-            type: release:update
-            options:
-              assets:
+            image: cnbcool/attachments:latest
+            settings:
+              tag: ${TAG_NAME}
+              attachments:
                 - src-tauri/target/release/bundle/deb/**/*.deb
                 - src-tauri/target/release/bundle/appimage/**/*.AppImage
