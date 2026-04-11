@@ -5,6 +5,7 @@
 #
 
 templates:
+  # 基础环境配置
   base_env:
     docker:
       image: node:20
@@ -19,7 +20,7 @@ templates:
       TAURI_KEY_PASSWORD: ""
 
   # 依赖安装阶段
-  install-deps: &install-deps
+  stage_install:
     - name: install-pnpm
       script: |
         corepack enable
@@ -28,19 +29,17 @@ templates:
       script: pnpm install --frozen-lockfile
 
   # 代码检查阶段
-  lint-stage: &lint-stage
+  stage_build:
     - name: type-check
       script: pnpm run web:build
 
-  # 发布到 CNB Release 的模板
-  release-publish: &release-publish
-    - name: publish-to-cnb-release
-      type: release:update
-      options:
-        assets:
-          - src-tauri/target/release/bundle/**/*.exe
-          - src-tauri/target/release/bundle/**/*.msi
-          - src-tauri/target/release/bundle/**/*.app
-          - src-tauri/target/release/bundle/**/*.dmg
-          - src-tauri/target/release/bundle/deb/**/*.deb
-          - src-tauri/target/release/bundle/appimage/**/*.AppImage
+  # PR 检查环境
+  pr_check_env:
+    docker:
+      image: node:20
+    volumes:
+      - node_modules:/app/node_modules
+    env:
+      RUST_BACKTRACE: "1"
+      PNPM_VERSION: "10.11.1"
+      NODE_OPTIONS: "--max-old-space-size=4096"

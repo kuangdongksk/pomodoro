@@ -42,8 +42,8 @@ release:
         cpus: 4
         tags: ["windows"]
       stages:
-        - !reference [.templates, install-deps]
-        - !reference [.templates, lint-stage]
+        - !reference [.templates, stage_install]
+        - !reference [.templates, stage_build]
 
         - name: install-rust
           script: |
@@ -76,8 +76,8 @@ release:
         cpus: 4
         tags: ["macos"]
       stages:
-        - !reference [.templates, install-deps]
-        - !reference [.templates, lint-stage]
+        - !reference [.templates, stage_install]
+        - !reference [.templates, stage_build]
 
         - name: install-rust
           script: |
@@ -115,8 +115,8 @@ release:
         cpus: 4
         tags: ["linux"]
       stages:
-        - !reference [.templates, install-deps]
-        - !reference [.templates, lint-stage]
+        - !reference [.templates, stage_install]
+        - !reference [.templates, stage_build]
 
         - name: install-rust
           script: |
