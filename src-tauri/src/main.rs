@@ -9,7 +9,7 @@ use module::pomodoro::{
   pomodoro_show_break_overlay, set_always_on_top, show_notification, BreakState,
 };
 use module::tray::create_tray;
-use tauri_plugin_autostart::{ init, MacosLauncher };
+use tauri_plugin_autostart::MacosLauncher;
 
 fn main() {
   tauri::Builder
@@ -20,7 +20,6 @@ fn main() {
     .plugin(tauri_plugin_store::Builder::new().build())
     .plugin(tauri_plugin_sql::Builder::new().build())
     .plugin(tauri_plugin_window_state::Builder::new().build())
-    .plugin(init(MacosLauncher::LaunchAgent, None))
     .plugin(tauri_plugin_notification::init())
     .plugin(tauri_plugin_fs::init())
     .manage(BreakState(std::sync::Mutex::new(None)))
