@@ -1,0 +1,23 @@
+{
+  "env": {},
+  "permissions": {
+    "allow": [
+      "Bash(git remote:*)",
+      "Skill(frontend-dev:shadcn)",
+      "Skill(frontend-dev:shadcn:*)",
+      "Bash(pnpm install:*)",
+      "Bash(cargo check:*)",
+      "Bash(git add:*)",
+      "Bash(git commit -m ':*)",
+      "Bash(git commit:*)",
+      "Bash(pnpm add:*)",
+      "Bash(pnpm run:*)",
+      "Bash(pnpm build:*)"
+    ]
+  },
+  "enabledPlugins": {
+    "前端开发包@sasa-claude-market": true,
+    "cnb-tools-plugin@sasa-claude-market": true,
+    "frontend-dev@sasa-claude-market": true
+  }
+}

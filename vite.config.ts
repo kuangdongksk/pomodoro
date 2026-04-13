@@ -15,10 +15,12 @@ export default defineConfig(async () => ({
         manualChunks: (id: string) => {
 
           if (id.includes('node_modules')) {
+            if (id.includes('radix-ui')) {
+              return 'vendor-framework-radix-ui'
+            }
             if (id.includes('ahooks')) {
               return 'vendor-framework-react-ahooks'
             }
-
             if (id.includes('react')) {
               return 'vendor-framework-react'
             }
@@ -35,6 +37,7 @@ export default defineConfig(async () => ({
       plugins: [jotaiDebugLabel, jotaiReactRefresh]
     }
   }), tailwindcss()],
+
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
@@ -47,14 +50,21 @@ export default defineConfig(async () => ({
   clearScreen: false,
   // 2. tauri expects a fixed port, fail if that port is not available
   server: {
-    port: 1420,
+    port: 1500,
+    // proxy: {
+    //   '/api': {
+    //     target: 'http://localhost:8080',
+    //     changeOrigin: true,
+    //     rewrite: (path) => path.replace(/^\/api/, 'http://localhost:8080')
+    //   }
+    // },
     strictPort: true,
     host: host || false,
     hmr: host
       ? {
         protocol: "ws",
         host,
-        port: 1421,
+        port: 1501,
       }
       : undefined,
     watch: {

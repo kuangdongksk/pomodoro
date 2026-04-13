@@ -1,102 +1,224 @@
-use serde::{ Deserialize, Serialize };
-use std::sync::Mutex;
-use tauri::{ Emitter, Manager, WebviewWindow };
+use serde::{Deserialize, Serialize};
+use tauri::{Emitter, Manager, WebviewWindow, PhysicalPosition, PhysicalSize};
 
-// 保存当前活动的休息窗口
-#[derive(Debug)]
-pub struct BreakState(pub Mutex<Option<WebviewWindow>>);
-
-// 番茄钟配置
-#[derive(Serialize, Deserialize, Clone, Debug)]
-pub struct PomodoroConfig {
-  pub name: String,
-  pub focus_time: u32,
-  pub break_time: u32,
-  pub loop_times: u32,
+/// 获取所有显示器信息
+#[derive(Debug, Serialize, Deserialize)]
+pub struct MonitorInfo {
+    pub name: Option<String>,
+    pub width: u32,
+    pub height: u32,
+    pub x: i32,
+    pub y: i32,
+    pub scale_factor: f64,
+    pub is_primary: bool,
 }
 
-#[derive(Serialize, Deserialize, Clone)]
-pub struct BreakParams {
-  pub break_time: u32, // 休息时间（分钟）
+#[derive(Debug, Serialize, Deserialize)]
+pub struct MonitorListResult {
+    pub monitors: Vec<MonitorInfo>,
+    pub primary_monitor: Option<String>,
 }
 
-// 显示休息提醒蒙层
-#[tauri::command(rename = "pomodoro_show_break_overlay")]
-pub async fn pomodoro_show_break_overlay(
-  window: WebviewWindow,
-  app_handle: tauri::AppHandle,
-  break_state: tauri::State<'_, BreakState>,
-  params: BreakParams
+/// 获取所有显示器列表
+#[tauri::command]
+pub fn get_monitors(app: tauri::AppHandle) -> Result<MonitorListResult, String> {
+    let primary_monitor = app.primary_monitor()
+        .map_err(|e| e.to_string())?
+        .and_then(|m| m.name().cloned());
+
+    let monitors: Vec<MonitorInfo> = app
+        .available_monitors()
+        .map_err(|e| e.to_string())?
+        .into_iter()
+        .map(|m| {
+            MonitorInfo {
+                name: m.name().cloned(),
+                width: m.size().width,
+                height: m.size().height,
+                x: m.position().x,
+                y: m.position().y,
+                scale_factor: m.scale_factor(),
+                is_primary: false, // 暂时设为 false，后面通过 primary_monitor 比较
+            }
+        })
+        .collect();
+
+    let monitors: Vec<MonitorInfo> = monitors
+        .into_iter()
+        .map(|mut m| {
+            if m.name == primary_monitor {
+                m.is_primary = true;
+            }
+            m
+        })
+        .collect();
+
+    Ok(MonitorListResult {
+        monitors,
+        primary_monitor,
+    })
+}
+
+/// 获取主窗口的当前位置
+#[tauri::command]
+pub fn get_window_position(window: WebviewWindow) -> Result<(i32, i32), String> {
+    let position = window.outer_position().map_err(|e| e.to_string())?;
+    Ok((position.x, position.y))
+}
+
+/// 将窗口移动到指定显示器
+#[tauri::command]
+pub fn move_window_to_monitor(
+    window: WebviewWindow,
+    monitor_name: Option<String>,
+    app: tauri::AppHandle,
 ) -> Result<(), String> {
-  // 如果已经存在休息窗口，先关闭它
-  if let Some(existing_window) = break_state.0.lock().unwrap().take() {
-    existing_window.close().map_err(|e| e.to_string())?;
-  }
+    let monitors = app.available_monitors().map_err(|e| e.to_string())?;
 
-  // 获取主窗口的位置和大小
-  let main_window = window.clone();
-  let monitor = main_window
-    .current_monitor()
-    .map_err(|e| e.to_string())?
-    .expect("无法获取当前显示器");
+    let target_monitor = if let Some(name) = monitor_name {
+        monitors
+            .into_iter()
+            .find(|m| m.name().as_ref() == Some(&&name))
+    } else {
+        // 如果没有指定显示器，使用主显示器
+        if let Ok(Some(primary)) = app.primary_monitor() {
+            Some(primary)
+        } else {
+            None
+        }
+    };
 
-  let monitor_size = monitor.size();
+    match target_monitor {
+        Some(monitor) => {
+            let position = PhysicalPosition::new(monitor.position().x, monitor.position().y);
+            let size = PhysicalSize::new(monitor.size().width, monitor.size().height);
 
-  // 创建新的休息提醒窗口
-  let break_window = tauri::WebviewWindowBuilder
-    ::new(
-      &app_handle,
-      "break_overlay",
-      tauri::WebviewUrl::App("/break-overlay".into())
-    )
-    .title("休息提醒")
-    .fullscreen(true)
-    .decorations(true) // 无边框
-    .transparent(true) // 透明背景
-    .always_on_top(false) // 不总在最上层
-    .position(0.0, 0.0)
-    .inner_size(monitor_size.width as f64, monitor_size.height as f64)
-    .build()
-    .map_err(|e| e.to_string())?;
-
-  // 存储休息窗口引用
-  *break_state.0.lock().unwrap() = Some(break_window.clone());
-
-  // 发送休息时间参数到前端
-  break_window.emit("break-params", params).map_err(|e| e.to_string())?;
-
-  Ok(())
+            // 设置窗口位置和大小
+            window.set_position(tauri::Position::Physical(position))
+                .map_err(|e| e.to_string())?;
+            window.set_size(tauri::Size::Physical(size))
+                .map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        None => Err("未找到指定的显示器".to_string()),
+    }
 }
 
-// 结束休息
-#[tauri::command(rename = "pomodoro_end_break")]
-pub async fn pomodoro_end_break(
-  app_handle: tauri::AppHandle,
-  break_state: tauri::State<'_, BreakState>
+/// 将窗口居中到指定显示器
+#[tauri::command]
+pub fn center_window_on_monitor(
+    window: WebviewWindow,
+    monitor_name: Option<String>,
+    app: tauri::AppHandle,
 ) -> Result<(), String> {
-  // 关闭休息窗口
-  if let Some(break_window) = break_state.0.lock().unwrap().take() {
-    break_window.close().map_err(|e| e.to_string())?;
-  }
+    let monitors = app.available_monitors().map_err(|e| e.to_string())?;
 
-  // 通知主窗口休息结束
-  if let Some(main_window) = app_handle.get_webview_window("main") {
-    main_window.emit("break-ended", ()).map_err(|e| e.to_string())?;
-  }
+    let target_monitor = if let Some(name) = monitor_name {
+        monitors
+            .into_iter()
+            .find(|m| m.name().as_ref() == Some(&&name))
+    } else {
+        // 如果没有指定显示器，使用主显示器
+        if let Ok(Some(primary)) = app.primary_monitor() {
+            Some(primary)
+        } else {
+            None
+        }
+    };
 
-  Ok(())
+    match target_monitor {
+        Some(monitor) => {
+            let window_size = window.outer_size().map_err(|e| e.to_string())?;
+
+            // 计算居中位置
+            let center_x = monitor.position().x + (monitor.size().width as i32 - window_size.width as i32) / 2;
+            let center_y = monitor.position().y + (monitor.size().height as i32 - window_size.height as i32) / 2;
+
+            let position = PhysicalPosition::new(center_x, center_y);
+            window.set_position(tauri::Position::Physical(position))
+                .map_err(|e| e.to_string())
+        }
+        None => Err("未找到指定的显示器".to_string()),
+    }
 }
 
-// 延长休息时间
-#[tauri::command(rename = "pomodoro_postpone_break")]
-pub async fn pomodoro_postpone_break(
-  break_state: tauri::State<'_, BreakState>,
-  minutes: u32
-) -> Result<(), String> {
-  // 通知休息窗口延长时间
-  if let Some(break_window) = break_state.0.lock().unwrap().as_ref() {
-    break_window.emit("postpone-break", minutes).map_err(|e| e.to_string())?;
-  }
+/// 设置窗口置顶
+#[tauri::command]
+pub fn set_always_on_top(window: WebviewWindow, always_on_top: bool) -> Result<(), String> {
+    window.set_always_on_top(always_on_top).map_err(|e| e.to_string())
+}
 
-  Ok(())
+/// 获取窗口是否置顶
+#[tauri::command]
+pub fn is_always_on_top(window: WebviewWindow) -> Result<bool, String> {
+    window.is_always_on_top().map_err(|e| e.to_string())
+}
+
+/// 显示系统通知
+#[tauri::command]
+pub fn show_notification(
+    app: tauri::AppHandle,
+    title: String,
+    body: String,
+) -> Result<(), String> {
+    use tauri_plugin_notification::NotificationExt;
+    app.notification()
+        .builder()
+        .title(&title)
+        .body(&body)
+        .show()
+        .map_err(|e| e.to_string())
+}
+
+/// BreakState 用于管理休息状态
+pub struct BreakState(pub std::sync::Mutex<Option<BreakStateData>>);
+
+#[derive(Debug, Clone)]
+pub struct BreakStateData {
+    pub remaining_seconds: u64,
+    pub is_postponed: bool,
+}
+
+/// 显示休息覆盖层
+#[tauri::command]
+pub fn pomodoro_show_break_overlay(
+    app: tauri::AppHandle,
+    break_duration: u64,
+    state: tauri::State<BreakState>,
+) -> Result<(), String> {
+    let mut break_state = state.0.lock().map_err(|e| e.to_string())?;
+    *break_state = Some(BreakStateData {
+        remaining_seconds: break_duration,
+        is_postponed: false,
+    });
+
+    // 通知前端显示休息界面
+    if let Some(window) = app.get_webview_window("main") {
+        window.emit("show-break-overlay", break_duration).map_err(|e: tauri::Error| e.to_string())?;
+    }
+    Ok(())
+}
+
+/// 结束休息
+#[tauri::command]
+pub fn pomodoro_end_break(
+    state: tauri::State<BreakState>,
+) -> Result<(), String> {
+    let mut break_state = state.0.lock().map_err(|e| e.to_string())?;
+    *break_state = None;
+    Ok(())
+}
+
+/// 推迟休息
+#[tauri::command]
+pub fn pomodoro_postpone_break(
+    postpone_seconds: u64,
+    state: tauri::State<BreakState>,
+) -> Result<(), String> {
+    let mut break_state = state.0.lock().map_err(|e| e.to_string())?;
+    if let Some(ref mut data) = *break_state {
+        data.remaining_seconds += postpone_seconds;
+        data.is_postponed = true;
+    }
+    Ok(())
 }

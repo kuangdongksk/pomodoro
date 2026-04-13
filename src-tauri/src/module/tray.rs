@@ -13,9 +13,15 @@ pub fn create_tray(app: &tauri::AppHandle) -> Result<TrayIcon, Box<dyn std::erro
     // 创建托盘菜单
     let menu = Menu::with_items(app, &[&show_i, &hide_i, &quit_i])?;
 
+    // 从嵌入的 PNG 数据创建图标
+    let icon_data = include_bytes!("../../icons/icon.png");
+    let icon = image::load_from_memory(icon_data)?.to_rgba8();
+    let (width, height) = icon.dimensions();
+    let icon_vec = icon.into_raw();
+
     // 创建托盘图标
     let tray = TrayIconBuilder::new()
-        // .icon("../../icons/icon.ico")
+        .icon(tauri::image::Image::new_owned(icon_vec, width, height))
         .menu(&menu)
         .show_menu_on_left_click(true) // 左键点击时显示菜单
         .on_menu_event(move |app, event| {

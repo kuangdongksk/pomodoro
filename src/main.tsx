@@ -1,20 +1,30 @@
-import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { Provider } from "jotai";
 import React from "react";
-import { DndProvider } from "react-dnd";
-import { HTML5Backend } from "react-dnd-html5-backend";
 import ReactDOM from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
+import { Toaster } from "./components/ui/sonner";
+import { AppInitializer } from "./components/AppInitializer";
+import "./glass.less";
+import "./index.css";
 import router from "./routes";
+import api from "./services/api";
+import { serviceOptions } from "./services/index.defs";
+import { VideoBackground } from "./components/VideoBackground";
+
+serviceOptions.axios = api;
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
     <Provider>
-      <ThemeProvider>
-        <DndProvider backend={HTML5Backend}>
-          <RouterProvider router={router} />
-        </DndProvider>
-      </ThemeProvider>
+      <AppInitializer />
+      <Toaster position="top-center" />
+      <VideoBackground
+        overlayOpacity={0.35}
+        fullscreen={false}
+        className="fixed inset-0"
+      >
+        <RouterProvider router={router} />
+      </VideoBackground>
     </Provider>
-  </React.StrictMode>
+  </React.StrictMode>,
 );

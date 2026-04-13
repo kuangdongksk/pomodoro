@@ -1,0 +1,392 @@
+# ============================================
+# 云原生构建配置文件 - Release 分支工作流
+# ============================================
+
+release:
+  # PR 合入 release 分支时触发构建并自动创建 tag
+  pull_request.merged:
+    - name: release-build
+      docker:
+        image: node:22
+      volumes:
+        - ${CNB_DOCKER_REGISTRY}/v2/${CNB_REPO_SLUG_LOWERCASE}/pnpm-store:/root/.local/share/pnpm/store
+      services:
+        - docker
+      imports:
+        - https://cnb.cool/sasa1107/secret/-/blob/master/deploy-t43143.yml
+      stages:
+        # 提取版本号、创建 Tag
+        - name: get-version-and-create-tag
+          script: |
+            # 获取远程所有 tags
+            git fetch origin --tags
+            # 获取最新的 tag（包括本地和远程）
+            LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
+            LAST_VERSION=$(echo "$LAST_TAG" | cut -c2-)
+            MAJOR=$(echo "$LAST_VERSION" | cut -d. -f1)
+            MINOR=$(echo "$LAST_VERSION" | cut -d. -f2)
+            PATCH=$(echo "$LAST_VERSION" | cut -d. -f3)
+
+            PATCH=$((PATCH + 1))
+            if [ $PATCH -eq 10 ]; then
+              PATCH=0
+              MINOR=$((MINOR + 1))
+              if [ $MINOR -eq 10 ]; then
+                MINOR=0
+                MAJOR=$((MAJOR + 1))
+              fi
+            fi
+
+            NEW_VERSION="${MAJOR}.${MINOR}.${PATCH}"
+            TAG_NAME="v${NEW_VERSION}"
+
+            # 写入环境文件供后续 script 类型的 stage 使用
+            echo "TAG_NAME=${TAG_NAME}" >> "${CNB_BUILD_ENV:-/tmp/cnb-build.env}"
+            echo "LAST_TAG=${LAST_TAG}" >> "${CNB_BUILD_ENV:-/tmp/cnb-build.env}"
+            echo "TAG_NAME: ${TAG_NAME}"
+            echo "LAST_TAG: ${LAST_TAG}"
+
+            # 配置 git
+            git config user.name "CNB Bot"
+            git config user.email "bot@cnb.cool"
+
+            # 创建并推送 Tag（如果 tag 已存在则继续进位）
+            while true; do
+              git tag -a "${TAG_NAME}" -m "Release ${TAG_NAME}" 2>/dev/null && break || {
+                echo "Tag ${TAG_NAME} 已存在，继续进位..."
+                PATCH=$((PATCH + 1))
+                if [ $PATCH -eq 10 ]; then
+                  PATCH=0
+                  MINOR=$((MINOR + 1))
+                  if [ $MINOR -eq 10 ]; then
+                    MINOR=0
+                    MAJOR=$((MAJOR + 1))
+                  fi
+                fi
+                NEW_VERSION="${MAJOR}.${MINOR}.${PATCH}"
+                TAG_NAME="v${NEW_VERSION}"
+              }
+            done
+
+            # 推送 Tag
+            git push origin "${TAG_NAME}"
+
+            # 等待 Tag 被处理
+            sleep 2
+
+            # 输出变量供后续 stage 使用
+            printf "##[set-output tag=%s]" "${TAG_NAME}"
+
+          exports:
+            tag: TAG_NAME
+
+        # 开始通知
+        - name: notify-start
+          script: |
+            # 从 CNB_BUILD_ENV 读取环境变量
+            if [ -f "${CNB_BUILD_ENV:-/tmp/cnb-build.env}" ]; then
+              . "${CNB_BUILD_ENV:-/tmp/cnb-build.env}"
+            fi
+            START_TIME=$(date +%s)
+            START_TIME_CN=$(TZ='Asia/Shanghai' date '+%Y-%m-%d %H:%M:%S')
+            echo "START_TIME=${START_TIME}" >> "${CNB_BUILD_ENV:-/tmp/cnb-build.env}"
+            echo "START_TIME_CN=\"${START_TIME_CN}\"" >> "${CNB_BUILD_ENV:-/tmp/cnb-build.env}"
+
+            curl -X POST "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=525d0d0f-ca84-42a6-a3ee-5a6a91e33e5c" \
+              -H 'Content-Type: application/json' \
+              -d '{
+                "msgtype": "markdown",
+                "markdown": {
+                  "content": "## 🔄 Pomodoro 构建开始\n\n> **版本**: '"$TAG_NAME"'\n\n> **提交**: '"$CNB_COMMIT_SHORT"' - '"$CNB_COMMIT_MESSAGE"'\n\n> **分支**: release"
+                }
+              }'
+
+        # 安装依赖
+        - name: install
+          script: |
+            corepack enable
+            corepack prepare pnpm@latest --activate
+            export PNPM_CONFIG_FROZEN_LOCKFILE=false
+            pnpm install
+
+        # 构建 Web
+        - name: build
+          script: pnpm run web:build
+
+        # 创建 Release (使用 git:release 插件)
+        - name: create-release
+          type: git:release
+          env:
+            - TAG_NAME
+          options:
+            tag: ${TAG_NAME}
+            title: Release ${TAG_NAME}
+            description: |
+              ## Release ${TAG_NAME}
+
+              **提交**: ${CNB_COMMIT_SHORT}
+              **分支**: release
+
+              ### 更新内容
+              - 请查看提交详情获取完整变更记录
+
+        # 上传构建产物到 Release（Windows）
+        - name: upload-artifacts-windows
+          image: cnbcool/attachments:latest
+          settings:
+            tag: ${TAG_NAME}
+            attachments:
+              - "src-tauri/target/release/bundle/msi/*.msi"
+              - "src-tauri/target/release/bundle/nsis/*.exe"
+
+        # 上传构建产物到 Release（macOS）
+        - name: upload-artifacts-macos
+          image: cnbcool/attachments:latest
+          settings:
+            tag: ${TAG_NAME}
+            attachments:
+              - "src-tauri/target/release/bundle/dmg/*.dmg"
+              - "src-tauri/target/release/bundle/macos/*.app"
+
+        # 上传构建产物到 Release（Linux）
+        - name: upload-artifacts-linux
+          image: cnbcool/attachments:latest
+          settings:
+            tag: ${TAG_NAME}
+            attachments:
+              - "src-tauri/target/release/bundle/deb/**/*.deb"
+              - "src-tauri/target/release/bundle/appimage/**/*.AppImage"
+
+        # 更新 dev 分支的版本号
+        - name: update-dev-version
+          script: |
+            # 从 CNB_BUILD_ENV 读取环境变量
+            if [ -f "${CNB_BUILD_ENV:-/tmp/cnb-build.env}" ]; then
+              . "${CNB_BUILD_ENV:-/tmp/cnb-build.env}"
+            fi
+            git fetch origin dev
+            git checkout origin/dev -- package.json
+            node -i -e "const pkg=require('./package.json');pkg.version='${TAG_NAME}'.slice(1);console.log('New version:', pkg.version);require('fs').writeFileSync('package.json', JSON.stringify(pkg, null, 2)+'\n')"
+            git config user.name "CNB Bot"
+            git config user.email "bot@cnb.cool"
+            git add package.json
+            git commit -m "chore: bump version to ${TAG_NAME}"
+            git push origin HEAD:dev
+
+        # 结束通知
+        - name: notify-end
+          script: |
+            # 从 CNB_BUILD_ENV 读取环境变量
+            if [ -f "${CNB_BUILD_ENV:-/tmp/cnb-build.env}" ]; then
+              . "${CNB_BUILD_ENV:-/tmp/cnb-build.env}"
+            fi
+            END_TIME=$(date +%s)
+            DURATION=$((END_TIME - START_TIME))
+            DURATION_MIN=$((DURATION / 60))
+            DURATION_SEC=$((DURATION % 60))
+            END_TIME_CN=$(TZ='Asia/Shanghai' date '+%Y-%m-%d %H:%M:%S')
+            DURATION_STR="${DURATION_MIN}分${DURATION_SEC}秒"
+
+            curl -X POST "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=525d0d0f-ca84-42a6-a3ee-5a6a91e33e5c" \
+              -H 'Content-Type: application/json' \
+              -d '{
+                "msgtype": "markdown",
+                "markdown": {
+                  "content": "## 🚀 Pomodoro 构建成功\n\n> **版本**: '"$TAG_NAME"'\n\n> **提交**: '"$CNB_COMMIT_SHORT"' - '"$CNB_COMMIT_MESSAGE"'\n\n> **分支**: release\n\n> **开始时间**: '"$START_TIME_CN"'\n\n> **结束时间**: '"$END_TIME_CN"'\n\n> **耗时**: '"$DURATION_STR"'"
+                }
+              }'
+
+      # 构建失败通知
+      failStages:
+        - name: notify-failed
+          script: |
+            # 从 CNB_BUILD_ENV 读取环境变量
+            if [ -f "${CNB_BUILD_ENV:-/tmp/cnb-build.env}" ]; then
+              . "${CNB_BUILD_ENV:-/tmp/cnb-build.env}"
+            fi
+            END_TIME_CN=$(TZ='Asia/Shanghai' date '+%Y-%m-%d %H:%M:%S')
+            curl -X POST "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=525d0d0f-ca84-42a6-a3ee-5a6a91e33e5c" \
+              -H 'Content-Type: application/json' \
+              -d '{
+                "msgtype": "markdown",
+                "markdown": {
+                  "content": "## ❌ Pomodoro 构建失败\n\n> **版本**: '"$TAG_NAME"'\n\n> **提交**: '"$CNB_COMMIT_SHORT"' - '"$CNB_COMMIT_MESSAGE"'\n\n> **分支**: release\n\n> **结束时间**: '"$END_TIME_CN"'"
+                }
+              }'
+
+  # PR 检查
+  pull_request:
+    - name: pr-check-to-release
+      docker:
+        image: node:22
+      volumes:
+        - ${CNB_DOCKER_REGISTRY}/v2/${CNB_REPO_SLUG_LOWERCASE}/pnpm-store:/root/.local/share/pnpm/store
+      env:
+        RUST_BACKTRACE: "1"
+        NODE_OPTIONS: "--max-old-space-size=4096"
+      stages:
+        - name: install
+          script: |
+            corepack enable
+            corepack prepare pnpm@latest --activate
+            export PNPM_CONFIG_FROZEN_LOCKFILE=false
+            pnpm install
+
+        - name: build
+          script: pnpm run web:build
+
+  # Tag 推送时触发跨平台构建
+  tag_push:
+    - release-build-windows:
+        docker:
+          image: node:22
+        volumes:
+          - ${CNB_DOCKER_REGISTRY}/v2/${CNB_REPO_SLUG_LOWERCASE}/pnpm-store:/root/.local/share/pnpm/store
+        env:
+          RUST_BACKTRACE: "1"
+          NODE_OPTIONS: "--max-old-space-size=4096"
+          TAURI_BUNDLE_SKIP_SIGNING: "true"
+          TAURI_PRIVATE_KEY: ""
+          TAURI_KEY_PASSWORD: ""
+        runner:
+          cpus: 4
+          tags: ["windows"]
+        stages:
+          - name: install
+            script: |
+              corepack enable
+              corepack prepare pnpm@latest --activate
+              export PNPM_CONFIG_FROZEN_LOCKFILE=false
+              pnpm install
+
+          - name: build
+            script: pnpm run web:build
+
+          - name: install-rust
+            script: |
+              curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+              export PATH="$HOME/.cargo/bin:$PATH"
+              rustc --version
+              cargo --version
+
+          - name: build-windows
+            script: |
+              export PATH="$HOME/.cargo/bin:$PATH"
+              pnpm tauri build --target msis
+            timeout: 30m
+
+          - name: publish-windows
+            image: cnbcool/attachments:latest
+            settings:
+              attachments:
+                - "src-tauri/target/release/bundle/msi/*.msi"
+                - "src-tauri/target/release/bundle/nsis/*.exe"
+
+    - release-build-macos:
+        docker:
+          image: node:22
+        volumes:
+          - ${CNB_DOCKER_REGISTRY}/v2/${CNB_REPO_SLUG_LOWERCASE}/pnpm-store:/root/.local/share/pnpm/store
+        env:
+          RUST_BACKTRACE: "1"
+          NODE_OPTIONS: "--max-old-space-size=4096"
+          TAURI_BUNDLE_SKIP_SIGNING: "true"
+          TAURI_PRIVATE_KEY: ""
+          TAURI_KEY_PASSWORD: ""
+        runner:
+          cpus: 4
+          tags: ["macos"]
+        stages:
+          - name: install
+            script: |
+              corepack enable
+              corepack prepare pnpm@latest --activate
+              export PNPM_CONFIG_FROZEN_LOCKFILE=false
+              pnpm install
+
+          - name: build
+            script: pnpm run web:build
+
+          - name: install-rust
+            script: |
+              if ! command -v rustc &> /dev/null; then
+                curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+                export PATH="$HOME/.cargo/bin:$PATH"
+              fi
+              rustc --version
+              cargo --version
+
+          - name: install-system-deps
+            script: |
+              xcode-select --install 2>&1 | grep already || true
+
+          - name: build-macos
+            script: |
+              pnpm tauri build --target dmg
+            timeout: 30m
+
+          - name: publish-macos
+            image: cnbcool/attachments:latest
+            settings:
+              attachments:
+                - "src-tauri/target/release/bundle/dmg/*.dmg"
+                - "src-tauri/target/release/bundle/macos/*.app"
+
+    - release-build-linux:
+        docker:
+          image: node:22
+        volumes:
+          - ${CNB_DOCKER_REGISTRY}/v2/${CNB_REPO_SLUG_LOWERCASE}/pnpm-store:/root/.local/share/pnpm/store
+        env:
+          RUST_BACKTRACE: "1"
+          NODE_OPTIONS: "--max-old-space-size=4096"
+          TAURI_BUNDLE_SKIP_SIGNING: "true"
+          TAURI_PRIVATE_KEY: ""
+          TAURI_KEY_PASSWORD: ""
+        runner:
+          cpus: 4
+          tags: ["linux"]
+        stages:
+          - name: install
+            script: |
+              corepack enable
+              corepack prepare pnpm@latest --activate
+              export PNPM_CONFIG_FROZEN_LOCKFILE=false
+              pnpm install
+
+          - name: build
+            script: pnpm run web:build
+
+          - name: install-rust
+            script: |
+              curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+              export PATH="$HOME/.cargo/bin:$PATH"
+              rustc --version
+              cargo --version
+
+          - name: install-system-deps
+            script: |
+              apt-get update
+              apt-get install -y \
+                libwebkit2gtk-4.1-dev \
+                build-essential \
+                curl \
+                wget \
+                file \
+                libssl-dev \
+                libgtk-3-dev \
+                libayatana-appindicator3-dev \
+                librsvg2-dev
+
+          - name: build-linux
+            script: |
+              export PATH="$HOME/.cargo/bin:$PATH"
+              pnpm tauri build --target deb
+            timeout: 30m
+
+          - name: publish-linux
+            image: cnbcool/attachments:latest
+            settings:
+              attachments:
+                - "src-tauri/target/release/bundle/deb/**/*.deb"
+                - "src-tauri/target/release/bundle/appimage/**/*.AppImage"

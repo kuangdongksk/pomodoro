@@ -1,0 +1,50 @@
+# ============================================
+# 公共模板 - 使用锚点跨文件引用
+# ============================================
+
+templates:
+
+  # 基础环境配置
+  base_env: &base_env
+    docker:
+      image: node:22
+    volumes:
+      - ${CNB_DOCKER_REGISTRY}/v2/${CNB_REPO_SLUG_LOWERCASE}/pnpm-store:/root/.local/share/pnpm/store
+
+  # Tauri 构建环境
+  tauri_env: &tauri_env
+    docker:
+      image: node:22
+    volumes:
+      - ${CNB_DOCKER_REGISTRY}/v2/${CNB_REPO_SLUG_LOWERCASE}/pnpm-store:/root/.local/share/pnpm/store
+    env:
+      RUST_BACKTRACE: "1"
+      NODE_OPTIONS: "--max-old-space-size=4096"
+      TAURI_BUNDLE_SKIP_SIGNING: "true"
+      TAURI_PRIVATE_KEY: ""
+      TAURI_KEY_PASSWORD: ""
+
+  # Stage: 安装依赖
+  stage_install: &stage_install
+    name: install
+    script: |
+      corepack enable
+      corepack prepare pnpm@latest --activate
+      pnpm install
+
+  # Stage: 构建 Web
+  stage_build: &stage_build
+    name: build
+    script: pnpm run web:build
+
+  # Stage: 上传构建产物到 Release
+  stage_upload_artifacts: &stage_upload_artifacts
+    name: upload-artifacts
+    image: cnbcool/attachments:latest
+    env:
+      - TAG_NAME
+    settings:
+      tag: ${TAG_NAME}
+      attachments:
+        - src-tauri/target/release/bundle/**/*.exe
+        - src-tauri/target/release/bundle/**/*.msi
