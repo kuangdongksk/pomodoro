@@ -21,7 +21,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { emit } from "@tauri-apps/api/event";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { Settings } from "lucide-react";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -51,6 +51,12 @@ const Pomodoro = () => {
   // 计时器引用
   const timerRef = useRef<ITimerRef | null>(null);
   const preStateRef = useRef(pomodoroStatus);
+  const [timerVersion, setTimerVersion] = useState(0);
+
+  // 当状态或循环次数变化时更新计时器版本，确保Timer组件正确重置
+  useEffect(() => {
+    setTimerVersion((prev) => prev + 1);
+  }, [pomodoroStatus, currentLoop]);
 
   // 刷新显示器列表
   const refreshMonitors = useCallback(async () => {
@@ -90,8 +96,8 @@ const Pomodoro = () => {
 
   // 移动到指定显示器
   const handleMonitorChange = useCallback(
-    async (monitorName: string) => {
-      setSelectedMonitor(monitorName);
+    async (monitorNames: string[]) => {
+      setSelectedMonitor(monitorNames);
       if (!window.__TAURI__) return;
 
       try {
@@ -102,7 +108,7 @@ const Pomodoro = () => {
         // 先居中窗口
         await window.center();
 
-        toast.success("已切换到目标显示器");
+        toast.success(`已选择 ${monitorNames.length} 个显示器`);
       } catch (error) {
         console.error("切换显示器失败:", error);
         toast.error("切换显示器失败");
@@ -140,87 +146,79 @@ const Pomodoro = () => {
 
   // 显示休息提醒
   const showBreakOverlay = async () => {
-    if (window.__TAURI__) {
-      try {
-        // 使用 Tauri 通知插件
-        const { isPermissionGranted, requestPermission } =
+    try {
+      // 使用 Tauri 通知插件
+      const { isPermissionGranted, requestPermission } =
+        await import("@tauri-apps/plugin-notification");
+      let permission = await isPermissionGranted();
+      if (!permission) {
+        const result = await requestPermission();
+        permission = result === "granted";
+      }
+      if (permission) {
+        const { sendNotification } =
           await import("@tauri-apps/plugin-notification");
-        let permission = await isPermissionGranted();
-        if (!permission) {
-          const result = await requestPermission();
-          permission = result === "granted";
-        }
-        if (permission) {
-          const { sendNotification } =
-            await import("@tauri-apps/plugin-notification");
-          sendNotification({
-            title: "专注时间结束",
-            body: `已完成一个番茄钟，开始休息 ${breakTime} 分钟吧！`,
-          });
-        }
-      } catch (error) {
-        console.error("显示通知失败:", error);
+        sendNotification({
+          title: "专注时间结束",
+          body: `已完成一个番茄钟，开始休息 ${breakTime} 分钟吧！`,
+        });
+      }
+    } catch (error) {
+      console.error("显示通知失败:", error);
+    }
+
+    try {
+      // 动态导入 WebviewWindow
+      const { WebviewWindow } = await import("@tauri-apps/api/webviewWindow");
+
+      // 获取或创建休息窗口
+      const breakWindow = await WebviewWindow.getByLabel("break_overlay");
+
+      if (breakWindow) {
+        // 窗口已存在，显示并聚焦
+        await breakWindow.show();
+        await breakWindow.setFocus();
+      } else {
+        // 创建新的休息窗口
+        const newWindow = new WebviewWindow("break_overlay", {
+          url: "/break",
+          width: 600,
+          height: 500,
+          resizable: false,
+          decorations: false,
+          alwaysOnTop: true,
+          skipTaskbar: true,
+          center: true,
+        });
+
+        // 等待窗口创建完成
+        await new Promise((resolve) => setTimeout(resolve, 200));
+
+        // 显示窗口
+        await newWindow.show();
+        await newWindow.setFocus();
       }
 
-      try {
-        // 动态导入 WebviewWindow
-        const { WebviewWindow } = await import("@tauri-apps/api/webviewWindow");
+      // 发送休息时间数据
+      await emit("showBreakOverlay", { breakTime });
 
-        // 获取或创建休息窗口
-        const breakWindow = await WebviewWindow.getByLabel("break_overlay");
-
-        if (breakWindow) {
-          // 窗口已存在，显示并聚焦
-          await breakWindow.show();
-          await breakWindow.setFocus();
-        } else {
-          // 创建新的休息窗口
-          const newWindow = new WebviewWindow("break_overlay", {
-            url: "/break",
-            width: 600,
-            height: 500,
-            resizable: false,
-            decorations: false,
-            alwaysOnTop: true,
-            skipTaskbar: true,
-            center: true,
-          });
-
-          // 等待窗口创建完成
-          await new Promise((resolve) => setTimeout(resolve, 200));
-
-          // 显示窗口
-          await newWindow.show();
-          await newWindow.setFocus();
-        }
-
-        // 发送休息时间数据
-        await emit("showBreakOverlay", { breakTime });
-
-        // 如果用户选择了特定显示器，移动窗口到该显示器
-        if (selectedMonitor) {
-          try {
-            // 简单地居中窗口
-            const { getCurrentWindow } = await import("@tauri-apps/api/window");
-            const window = getCurrentWindow();
-            await window.center();
-          } catch (error) {
-            console.error("移动窗口到显示器失败:", error);
-          }
-        }
-
-        // 确保窗口置顶
+      // 如果用户选择了特定显示器，移动窗口到该显示器
+      if (selectedMonitor.length > 0) {
         try {
-          const { getCurrentWindow } = await import("@tauri-apps/api/window");
-          const window = getCurrentWindow();
-          await window.setAlwaysOnTop(true);
+          // 获取 break_overlay 窗口并居中
+          const breakWindowForCenter = await WebviewWindow.getByLabel("break_overlay");
+          if (breakWindowForCenter) {
+            await breakWindowForCenter.center();
+          }
         } catch (error) {
-          console.error("设置置顶失败:", error);
+          console.error("移动窗口到显示器失败:", error);
         }
-      } catch (error) {
-        console.error("打开休息窗口失败:", error);
-        toast.error("打开休息窗口失败");
       }
+
+      // 确保窗口置顶（break_overlay 窗口已在创建时设置 alwaysOnTop: true）
+    } catch (error) {
+      console.error("打开休息窗口失败:", error);
+      toast.error("打开休息窗口失败");
     }
   };
 
@@ -320,7 +318,7 @@ const Pomodoro = () => {
   const isConfigDisabled = pomodoroStatus !== "准备就绪";
 
   return (
-    <Card className="w-1/2">
+    <Card className="min-w-[600px] overflow-auto">
       <CardHeader>
         <div className="relative z-[5] flex items-center justify-between">
           <div className="text-2xl">专注</div>
@@ -381,6 +379,7 @@ const Pomodoro = () => {
           className="flex-1"
           status={mapPomodoroStatusToTimerStatus(pomodoroStatus)}
           initialTime={getCurrentPhaseTime()}
+          version={timerVersion}
           progressColor={getProgressColor()}
           label={pomodoroStatus}
           subLabel={

@@ -26,9 +26,9 @@ export const AppInitializer = () => {
 
         // 设置默认显示器为主显示器
         if (result.primary_monitor) {
-          setSelectedMonitor(result.primary_monitor);
+          setSelectedMonitor([result.primary_monitor]);
         } else if (result.monitors.length > 0 && result.monitors[0].name) {
-          setSelectedMonitor(result.monitors[0].name);
+          setSelectedMonitor([result.monitors[0].name]);
         }
 
         console.log("AppInitializer: 显示器信息已加载:", result);

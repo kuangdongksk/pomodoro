@@ -14,7 +14,7 @@ export const PomodoroStatusA = atomWithStorage<TPomodoroStatus>('PomodoroStatusA
 
 // ============ 窗口状态 ============
 export const AlwaysOnTopA = atomWithStorage('AlwaysOnTopA', false);
-export const SelectedMonitorA = atomWithStorage<string | null>('SelectedMonitorA', null);
+export const SelectedMonitorA = atomWithStorage<string[]>('SelectedMonitorA', []);
 
 // ============ 统计数据 ============
 export interface DailyStats {

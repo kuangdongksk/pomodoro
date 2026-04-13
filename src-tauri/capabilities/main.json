@@ -11,6 +11,8 @@
     "core:default",
     "core:event:allow-emit",
     "core:event:allow-listen",
+    "core:webview:allow-create-webview-window",
+    "core:window:allow-get-all-windows",
     "opener:default",
     "fs:default",
     "fs:allow-appconfig-read-recursive",

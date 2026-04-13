@@ -36,7 +36,7 @@ interface BreakOverlayProps {
 }
 
 const BreakOverlay = (_props?: BreakOverlayProps) => {
-  const [breakTime, setBreakTime] = useAtom(BreakTimeA);
+  const [globalBreakTime] = useAtom(BreakTimeA); // 只读取，不修改
   const [loopTimes] = useAtom(LoopTimesA);
   const setCurrentLoop = useSetAtom(CurrentLoopA);
   const setCurrentTimeLeft = useSetAtom(CurrentTimeLeftA);
@@ -45,6 +45,8 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
   // 设置相关
   const [breakMessage] = useAtom(BreakMessageA);
 
+  // 使用本地状态，不修改全局状态
+  const [breakTime, setBreakTime] = useState(globalBreakTime);
   const [remainingTime, setRemainingTime] = useState(breakTime * 60);
 
   // 确保窗口置顶
@@ -78,15 +80,21 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
       "showBreakOverlay",
       (event) => {
         console.log("休息时间设置:", event.payload.breakTime);
-        setBreakTime(event.payload.breakTime);
-        setRemainingTime(event.payload.breakTime * 60);
+        const receivedBreakTime = event.payload.breakTime;
+        // 确保接收到的是分钟数
+        const breakTimeInMinutes =
+          receivedBreakTime > 100
+            ? Math.round(receivedBreakTime / 60)
+            : receivedBreakTime;
+        setBreakTime(breakTimeInMinutes);
+        setRemainingTime(breakTimeInMinutes * 60);
       },
     );
 
     return () => {
       unlisten.then((fn) => fn());
     };
-  }, [setBreakTime]);
+  }, []);
 
   // 当 breakTime 变化时更新剩余时间
   useEffect(() => {
@@ -100,33 +108,31 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
     }
   }, 1000);
 
-  // 调整休息时间
+  // 调整休息时间（仅本地状态）
   const adjustBreakTime = useCallback(
     (delta: number) => {
       const newTime = Math.max(1, Math.min(60, breakTime + delta));
       setBreakTime(newTime);
       setRemainingTime(newTime * 60);
     },
-    [breakTime, setBreakTime],
+    [breakTime],
   );
 
   // 结束休息
   const endBreak = async () => {
     setPomodoroStatus("专注中");
     setCurrentLoop((prev) => prev + 1);
-    if (isTauri()) {
-      try {
-        const { getCurrentWindow } = await import("@tauri-apps/api/window");
-        const window = getCurrentWindow();
+    try {
+      const { getCurrentWindow } = await import("@tauri-apps/api/window");
+      const window = getCurrentWindow();
 
-        // 关闭置顶
-        await window.setAlwaysOnTop(false);
+      // 关闭置顶
+      await window.setAlwaysOnTop(false);
 
-        // 关闭窗口
-        await window.close();
-      } catch (error) {
-        console.error("关闭窗口失败:", error);
-      }
+      // 关闭窗口
+      await window.close();
+    } catch (error) {
+      console.error("关闭窗口失败:", error);
     }
   };
 
@@ -134,19 +140,17 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
   const postponeBreak = async () => {
     setPomodoroStatus("专注中");
     setCurrentTimeLeft(5);
-    if (isTauri()) {
-      try {
-        const { getCurrentWindow } = await import("@tauri-apps/api/window");
-        const window = getCurrentWindow();
+    try {
+      const { getCurrentWindow } = await import("@tauri-apps/api/window");
+      const window = getCurrentWindow();
 
-        // 关闭置顶
-        await window.setAlwaysOnTop(false);
+      // 关闭置顶
+      await window.setAlwaysOnTop(false);
 
-        // 关闭窗口
-        await window.close();
-      } catch (error) {
-        console.error("关闭窗口失败:", error);
-      }
+      // 关闭窗口
+      await window.close();
+    } catch (error) {
+      console.error("关闭窗口失败:", error);
     }
   };
 
@@ -170,76 +174,74 @@ const BreakOverlay = (_props?: BreakOverlayProps) => {
   };
 
   return (
-    <>
-      <VideoBackground overlayOpacity={0.4}>
-        <Card className=" w-1/3 text-center">
-          <CardHeader>
-            <Coffee className="w-10 h-10 text-white drop-shadow-lg" />
-            <CardTitle>{breakMessage.title}</CardTitle>
-            <CardDescription>{breakMessage.subtitle}</CardDescription>
-          </CardHeader>
+    <VideoBackground overlayOpacity={0.4}>
+      <Card className=" w-1/3 text-center">
+        <CardHeader>
+          <Coffee className="w-10 h-10  drop-shadow-lg" />
+          <CardTitle>{breakMessage.title}</CardTitle>
+          <CardDescription>{breakMessage.subtitle}</CardDescription>
+        </CardHeader>
 
-          <CardContent>
-            <section>{formatTime(remainingTime)}</section>
-            <section style={{ width: `${progress}%` }} />
-            <section>
-              <label>休息分钟</label>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => adjustBreakTime(-1)}
-              >
-                <Minus className="w-4 h-4 text-white" />
-              </Button>
-              <Input
-                type="number"
-                min={1}
-                max={60}
-                value={breakTime}
-                onChange={(e) => {
-                  const val = parseInt(e.target.value) || 1;
-                  const clamped = Math.max(1, Math.min(60, val));
-                  setBreakTime(clamped);
-                  setRemainingTime(clamped * 60);
-                }}
-              />
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => adjustBreakTime(1)}
-              >
-                <Plus className="w-4 h-4 text-white" />
-              </Button>
-            </section>
-            <section>
-              <label>循环次数</label>
-              <Button variant="ghost" size="icon" disabled>
-                <Minus className="w-4 h-4 text-white/50" />
-              </Button>
-              <span>{loopTimes}</span>
-              <Button variant="ghost" size="icon" disabled>
-                <Plus className="w-4 h-4 text-white/50" />
-              </Button>
-            </section>
-          </CardContent>
-
-          <CardFooter className=" justify-around">
-            <Button onClick={postponeBreak}>
-              <Play className="w-4 h-4 mr-2" />
-              稍后继续
+        <CardContent>
+          <section>{formatTime(remainingTime)}</section>
+          <section style={{ width: `${progress}%` }} />
+          <section>
+            <label>休息分钟</label>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => adjustBreakTime(-1)}
+            >
+              <Minus className="w-4 h-4 " />
             </Button>
-            <Button onClick={endBreak}>
-              <SkipForward className="w-4 h-4 mr-2" />
-              继续专注
+            <Input
+              type="number"
+              min={1}
+              max={60}
+              value={breakTime}
+              onChange={(e) => {
+                const val = parseInt(e.target.value) || 1;
+                const clamped = Math.max(1, Math.min(60, val));
+                setBreakTime(clamped);
+                setRemainingTime(clamped * 60);
+              }}
+            />
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => adjustBreakTime(1)}
+            >
+              <Plus className="w-4 h-4 text-white" />
             </Button>
-          </CardFooter>
+          </section>
+          <section>
+            <label>循环次数</label>
+            <Button variant="ghost" size="icon" disabled>
+              <Minus className="w-4 h-4 text-white/50" />
+            </Button>
+            <span>{loopTimes}</span>
+            <Button variant="ghost" size="icon" disabled>
+              <Plus className="w-4 h-4 text-white/50" />
+            </Button>
+          </section>
+        </CardContent>
 
-          <CardFooter>
-            <div className="w-full">{breakMessage.tip}</div>
-          </CardFooter>
-        </Card>
-      </VideoBackground>
-    </>
+        <CardFooter className=" justify-around">
+          <Button onClick={postponeBreak}>
+            <Play className="w-4 h-4 mr-2" />
+            稍后继续
+          </Button>
+          <Button onClick={endBreak}>
+            <SkipForward className="w-4 h-4 mr-2" />
+            继续专注
+          </Button>
+        </CardFooter>
+
+        <CardFooter>
+          <div className="w-full">{breakMessage.tip}</div>
+        </CardFooter>
+      </Card>
+    </VideoBackground>
   );
 };
 
